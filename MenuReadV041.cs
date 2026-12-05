@@ -15,27 +15,32 @@ public partial class MainWindow
 
     private void AddMenuValueRow(Panel group,string key,string id,string item)
     {
-        var row=new DockPanel { Margin=new Thickness(0,3,0,3) };
-        var result=new TextBlock { Text=key==ResetId?"Action non exécutée":"—", Width=180, Foreground=Brushes.LightSkyBlue,
-            TextTrimming=TextTrimming.CharacterEllipsis };
-        DockPanel.SetDock(result,Dock.Right);
-        row.Children.Add(result);
-        row.Children.Add(new TextBlock{Text=$"{id}   {item}",Foreground=Brushes.LightSteelBlue,TextWrapping=TextWrapping.Wrap});
-        group.Children.Add(row);
+        // Same single-line WrapPanel layout as MakeRow() for groups 01 and 02.
+        var row=new WrapPanel{Margin=new Thickness(0,6,0,0)};
+        var label=new TextBlock{Text=$"{id}   {item}",Foreground=Brushes.White,
+            Width=290,VerticalAlignment=VerticalAlignment.Center,
+            TextTrimming=TextTrimming.CharacterEllipsis,ToolTip=$"{id}   {item}"};
+        var result=new TextBlock{Text=key==ResetId?"Action non exécutée":"—",
+            Foreground=Brushes.LightSkyBlue,Width=65,VerticalAlignment=VerticalAlignment.Center,
+            TextTrimming=TextTrimming.CharacterEllipsis};
+        row.Children.Add(label);row.Children.Add(result);
         if(key!=ResetId)
         {
             rawMenus.Add(key,result);
-            // Only numeric, non-critical menus are eligible for raw CAT writes.
-            if(!IsSafeRawWrite081(key))return;
-            var editor=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(8,2,0,5)};
-            var input=new TextBox{Width=100,Height=27,Background=Brushes.Black,Foreground=Brushes.White,
-                ToolTip="Valeur CAT numérique brute : conserver le format lu (zéros initiaux compris)."};
-            var apply=new Button{Content="Appliquer",Margin=new Thickness(8,0,0,0),Padding=new Thickness(10,3,10,3),IsEnabled=false};
-            input.TextChanged+=(_,_)=>apply.IsEnabled=CanEditRaw081(key,input.Text);
-            apply.Click+=async(_,_)=>await ApplyRawMenu081(key,input.Text);
-            editor.Children.Add(input);editor.Children.Add(apply);group.Children.Add(editor);
-            rawEditors081.Add(key,(input,apply));
+            if(IsSafeRawWrite081(key))
+            {
+                var input=new TextBox{Width=70,Margin=new Thickness(0,0,8,0),
+                    VerticalContentAlignment=VerticalAlignment.Center,
+                    ToolTip="Valeur CAT brute : conserver le nombre de chiffres et les zéros initiaux."};
+                var apply=new Button{Content="Appliquer",IsEnabled=false,
+                    ToolTip="Appliquer et relire la valeur sur le poste"};
+                input.TextChanged+=(_,_)=>apply.IsEnabled=CanEditRaw081(key,input.Text);
+                apply.Click+=async(_,_)=>await ApplyRawMenu081(key,input.Text);
+                row.Children.Add(input);row.Children.Add(apply);
+                rawEditors081.Add(key,(input,apply));
+            }
         }
+        group.Children.Add(row);
     }
     private void ResetMenuValues()
     {
