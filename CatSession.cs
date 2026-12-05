@@ -11,24 +11,26 @@ internal sealed class CatSession : IDisposable
 {
 
     private readonly SerialPort? port;
+    private readonly IRadioProfile074 profile;
     private readonly Dictionary<Field,int> state = Catalog.All.ToDictionary(x=>x,x=>x.Demo);
 
-    private CatSession(SerialPort? port) => this.port = port;
+    private CatSession(SerialPort? port,IRadioProfile074 profile)
+    { this.port=port; this.profile=profile; }
     public bool IsDemo => port is null;
-    public static CatSession Simulation() => new(null);
+    public static CatSession Simulation() => new(null,RadioProfiles074.Get("FT-891"));
 
-    public static CatSession Open(string name, int baud, bool rts)
+    public static CatSession Open(string name, int baud, bool rts,IRadioProfile074 profile)
     {
-        var serial = new SerialPort(name, baud, Parity.None, 8, StopBits.Two)
+        var serial = new SerialPort(name, baud, profile.Parity, 8, profile.StopBits)
         {
             Encoding = Encoding.ASCII,
             ReadTimeout = 150,
             WriteTimeout = 1200,
             DtrEnable = false,
             RtsEnable = false,
-            Handshake = rts ? Handshake.RequestToSend : Handshake.None
+            Handshake = profile.HandshakeFor(rts)
         };
-        try { serial.Open(); return new CatSession(serial); }
+        try { serial.Open(); return new CatSession(serial,profile); }
         catch { serial.Dispose(); throw; }
     }
 
@@ -36,7 +38,7 @@ internal sealed class CatSession : IDisposable
     public int ReadFrequency(Action<string> log) => Read(Catalog.A,log);
     public int Read(Field field,Action<string> log)
     {
-        if (!Catalog.All.Contains(field)) throw new InvalidOperationException("Commande hors catalogue.");
+        if (!profile.Commands.Contains(field)) throw new InvalidOperationException("Commande hors catalogue.");
         log("PC > " + field.Query);
         if (port is null) { string reply=field.Frame(state[field]); log("Démo < "+reply); return field.Parse(reply); }
         port.DiscardInBuffer(); port.Write(field.Query);
@@ -44,7 +46,7 @@ internal sealed class CatSession : IDisposable
     }
     public int Write(Field field,int wanted,Action<string> log)
     {
-        if (!Catalog.Writable.Contains(field)) throw new InvalidOperationException("Lecture seule.");
+        if (!profile.Commands.Contains(field) || !Catalog.Writable.Contains(field)) throw new InvalidOperationException("Lecture seule.");
         string frame=field.Frame(wanted);
         if (Read(Catalog.Tx,log)!=0) throw new InvalidOperationException("Poste en émission : modification bloquée.");
         log("PC > "+frame);

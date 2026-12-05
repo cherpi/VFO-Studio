@@ -6,7 +6,7 @@ namespace FT891Control;
 
 public partial class MainWindow
 {
-    private sealed record SerialSettings064(string Port,int Baud,bool Rts);
+    private sealed record SerialSettings064(string Port,int Baud,bool Rts,string? Model=null);
     private static string SerialPath064()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FT891Control","connection.json");
     private void OpenConnection064(string message)
     {
@@ -28,6 +28,12 @@ public partial class MainWindow
                 throw new InvalidDataException("Réglages CAT invalides.");
         }
         catch(Exception ex){OpenConnection064("Réglages CAT non chargés : "+ex.Message);return;}
+        string modelId=saved.Model ?? "FT-891"; // Legacy settings migrate to FT-891.
+        try { _=RadioProfiles074.Get(modelId); }
+        catch(Exception ex){OpenConnection064(ex.Message);return;}
+        foreach(var entry in RadioModel074.Items.OfType<System.Windows.Controls.ComboBoxItem>())
+            if(string.Equals(entry.Tag as string,modelId,StringComparison.OrdinalIgnoreCase))
+            {RadioModel074.SelectedItem=entry;break;}
         Rates.SelectedItem=saved.Baud;
         UseRts.IsChecked=saved.Rts;
         string? port=Ports.Items.OfType<string>().FirstOrDefault(p=>String.Equals(p,saved.Port,StringComparison.OrdinalIgnoreCase));
@@ -35,14 +41,14 @@ public partial class MainWindow
         Ports.SelectedItem=port;
         await ConnectUsb064();
     }
-    private static void SaveConnection064(string port,int baud,bool rts)
+    private static void SaveConnection064(string port,int baud,bool rts,string model)
     {
         string path=SerialPath064();
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temporary=path+"."+Guid.NewGuid().ToString("N")+".tmp";
         try
         {
-            File.WriteAllText(temporary,JsonSerializer.Serialize(new SerialSettings064(port,baud,rts)));
+            File.WriteAllText(temporary,JsonSerializer.Serialize(new SerialSettings064(port,baud,rts,model)));
             File.Move(temporary,path,overwrite:true);
         }
         finally { if(File.Exists(temporary))File.Delete(temporary); }

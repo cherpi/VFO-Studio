@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        InitRadioModel074();
         Rates.ItemsSource = new[] { 4800, 9600, 19200, 38400 };
         Rates.SelectedIndex = 0;
         timer.Tick += async (_, _) =>
@@ -67,13 +68,16 @@ public partial class MainWindow : Window
         if(Ports.SelectedItem is not string name||Rates.SelectedItem is not int baud)
         {OpenConnection064("Choisis le port COM Enhanced et le débit CAT.");return;}
         bool rts=UseRts.IsChecked==true;
+        IRadioProfile074 profile;
+        try{profile=SelectedRadioProfile074;}
+        catch(Exception ex){OpenConnection064(ex.Message);return;}
         busy=true;
         SetStatus("OUVERTURE USB", "#F6CB82");
         Feedback.Text=$"Ouverture de {name}…";
         UpdateControls();
         try
         {
-            session=await Task.Run(()=>CatSession.Open(name,baud,rts));
+            session=await Task.Run(()=>CatSession.Open(name,baud,rts,profile));
             Append($"{name} ouvert : {baud} bauds, 8N2, CAT RTS {(rts?"ON":"OFF")}.");
         }
         catch(Exception ex)
@@ -96,7 +100,7 @@ public partial class MainWindow : Window
             OpenConnection064($"{name} ne répond pas au CAT. Vérifie le débit et CAT RTS. {message}");
             return;
         }
-        try{SaveConnection064(name,baud,rts);}
+        try{SaveConnection064(name,baud,rts,profile.ModelId);}
         catch(Exception ex){Append("Réglages de connexion non enregistrés : "+ex.Message);}
         ConnectionOptions064.IsExpanded=false;
         timer.Start();
@@ -218,6 +222,7 @@ public partial class MainWindow : Window
 
     private void UpdateControls()
     {
+        UpdateRadioModel074();
         bool idle = !busy && !closePending;
         Ports.IsEnabled = Rates.IsEnabled = UseRts.IsEnabled = RefreshPorts.IsEnabled = idle && session is null;
         Demo.IsEnabled = idle && session is null;
