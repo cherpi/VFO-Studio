@@ -10,7 +10,7 @@ namespace FT891Control;
 public partial class MainWindow
 {
     private sealed record Fader089(string Fr,string En,Field? Field,int Min,int Max,string Unit);
-    private readonly Dictionary<Slider,Fader089> faders089=new();
+    private readonly Dictionary<Slider,Fader089> faderDefinitions089=new();
     private readonly Dictionary<Slider,TextBlock> values089=new();
     private readonly Dictionary<Slider,TextBlock> captions089=new();
     private readonly Dictionary<Slider,DispatcherTimer> delays089=new();
@@ -47,7 +47,7 @@ public partial class MainWindow
                 ToolTip=def.Field is null?"Lecture/écriture CAT à intégrer pour ce réglage":"Réglage CAT avec confirmation après 600 ms"};
             var value=new TextBlock{Text="—",FontSize=10,TextAlignment=TextAlignment.Center,Foreground=Brushes.White};
             panel.Children.Add(caption);panel.Children.Add(slider);panel.Children.Add(value);Faders089.Children.Add(panel);
-            faders089.Add(slider,def);values089.Add(slider,value);captions089.Add(slider,caption);
+            faderDefinitions089.Add(slider,def);values089.Add(slider,value);captions089.Add(slider,caption);
             var delay=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(600)};
             delay.Tick+=async (_,_)=>{delay.Stop();await WriteFader089(slider);};
             delays089.Add(slider,delay);
@@ -63,7 +63,7 @@ public partial class MainWindow
         updatingFaders089=true;
         try
         {
-            foreach(var (slider,def) in faders089)
+            foreach(var (slider,def) in faderDefinitions089)
             {
                 captions089[slider].Text=english071?def.En:def.Fr;
                 bool available=ready&&session is not null&&def.Field is not null&&readings.TryGetValue(def.Field,out int current);
@@ -79,7 +79,7 @@ public partial class MainWindow
     }
     private async Task WriteFader089(Slider slider)
     {
-        var def=faders089[slider];if(def.Field is null||!ready||session is null||txVisible)return;
+        var def=faderDefinitions089[slider];if(def.Field is null||!ready||session is null||txVisible)return;
         int requested=(int)Math.Round(slider.Value);
         await Work(async(link,log)=>{
             int actual=await Task.Run(()=>link.Write(def.Field,requested,log));

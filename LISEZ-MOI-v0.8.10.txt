@@ -1,0 +1,1 @@
+VFO Studio v0.8.10 : correction CS0102. Un seul controle XAML Faders089 ; dictionnaire C# renomme faderDefinitions089. Pas de modification CAT. XML valide, compilation Windows non executee.
