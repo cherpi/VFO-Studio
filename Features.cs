@@ -164,6 +164,7 @@ public partial class MainWindow
         bool changed=!readings.TryGetValue(f,out int old)||old!=value;
         readings[f]=value;skipped.Remove(f);
         if(changed||f==Power)Paint(f);
+        RefreshFaders089();
     }
     private void ClearReading(Field f){readings.Remove(f);Paint(f);}
     private void ResetFeatures()

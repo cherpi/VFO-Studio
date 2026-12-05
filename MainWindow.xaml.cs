@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         };
         LoadPorts();
         UpdateControls();
+        InitFaders089();
         Loaded+=RestoreConnection064;
         Loaded+=(_,_)=>InitializeLanguage071();
     }

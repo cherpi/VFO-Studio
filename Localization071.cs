@@ -132,6 +132,8 @@ public partial class MainWindow
     {
         if(!languageReady071)return;
         Visit071(this);
+        TranslateSettings089();
+        RefreshFaders089();
     }
     private void Visit071(DependencyObject node)
     {
