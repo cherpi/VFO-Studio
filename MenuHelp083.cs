@@ -55,12 +55,28 @@ public partial class MainWindow
         grid.Children.Add(circle);grid.Children.Add(mark);
         var info=new Button{Content=grid,Width=23,Height=23,Margin=new Thickness(7,0,0,0),
             Padding=new Thickness(0),Background=Brushes.Transparent,BorderThickness=new Thickness(0),
-            Cursor=System.Windows.Input.Cursors.Help,ToolTip=description,
+            Cursor=System.Windows.Input.Cursors.Arrow,
             HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};
         info.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse(
             "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>"+
             "<ContentPresenter Content='{TemplateBinding Content}' HorizontalAlignment='Center' VerticalAlignment='Center'/>"+
             "</ControlTemplate>");
+        // Offset relative to the icon: about 2 cm (76 WPF device-independent pixels).
+        // An explicit placement avoids covering the tooltip with the mouse pointer.
+        info.ToolTip=new ToolTip
+        {
+            Content=description,
+            PlacementTarget=info,
+            Placement=System.Windows.Controls.Primitives.PlacementMode.Right,
+            HorizontalOffset=76,
+            VerticalOffset=0,
+            Background=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(27,33,39)),
+            Foreground=Brushes.White,
+            BorderBrush=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(73,105,125)),
+            BorderThickness=new Thickness(1),
+            Padding=new Thickness(12,9,12,9),
+            MaxWidth=480
+        };
         ToolTipService.SetInitialShowDelay(info,150);
         ToolTipService.SetShowDuration(info,60000);
         return info;
