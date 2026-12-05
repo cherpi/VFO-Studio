@@ -36,6 +36,7 @@ public partial class MainWindow : Window
         LoadPorts();
         UpdateControls();
         Loaded+=RestoreConnection064;
+        Loaded+=(_,_)=>InitializeLanguage071();
     }
 
     private void LoadPorts()
