@@ -1,0 +1,1 @@
+VFO Studio v0.8.4 - correction cosmetique de l’icone information. Petit cercle bleu avec i blanc, sans fond rectangulaire ni bordure du bouton WPF. Les infobulles et commandes CAT de la v0.8.3 sont inchangees. Ouvrir FT891Control.csproj et Ctrl+F5. XAML valide comme XML ; compilation Windows non testee.

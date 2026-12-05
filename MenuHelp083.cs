@@ -38,9 +38,29 @@ public partial class MainWindow
     }
     private static Button InfoButton083(string description)
     {
-        var info=new Button{Content="ℹ",Width=26,Height=25,Margin=new Thickness(8,0,0,0),
-            Foreground=Brushes.LightSkyBlue,FontSize=16,FontWeight=FontWeights.Bold,
-            ToolTip=description};
+        // Transparent icon-only button: avoids the application's default rectangular button chrome.
+        var circle=new System.Windows.Shapes.Ellipse
+        {
+            Width=17,Height=17,
+            Fill=new System.Windows.Media.LinearGradientBrush(
+                System.Windows.Media.Color.FromRgb(67,139,236),
+                System.Windows.Media.Color.FromRgb(5,50,157),90),
+            Stroke=new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(96,175,255)),
+            StrokeThickness=1
+        };
+        var mark=new TextBlock{Text="i",Foreground=Brushes.White,FontFamily=new System.Windows.Media.FontFamily("Segoe UI"),
+            FontWeight=FontWeights.ExtraBold,FontSize=14,HorizontalAlignment=HorizontalAlignment.Center,
+            VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,-1,0,0)};
+        var grid=new Grid{Width=19,Height=19};
+        grid.Children.Add(circle);grid.Children.Add(mark);
+        var info=new Button{Content=grid,Width=23,Height=23,Margin=new Thickness(7,0,0,0),
+            Padding=new Thickness(0),Background=Brushes.Transparent,BorderThickness=new Thickness(0),
+            Cursor=System.Windows.Input.Cursors.Help,ToolTip=description,
+            HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Center};
+        info.Template=(ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+            "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Button'>"+
+            "<ContentPresenter Content='{TemplateBinding Content}' HorizontalAlignment='Center' VerticalAlignment='Center'/>"+
+            "</ControlTemplate>");
         ToolTipService.SetInitialShowDelay(info,150);
         ToolTipService.SetShowDuration(info,60000);
         return info;
