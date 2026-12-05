@@ -1,0 +1,1 @@
+VFO Studio v0.7.2: dark drop-down list with white text for Language and Step. No CAT changes. Open FT891Control.csproj and press Ctrl+F5. XAML parsed, Windows build not tested.
