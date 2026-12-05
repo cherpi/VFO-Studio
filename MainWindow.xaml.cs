@@ -170,6 +170,7 @@ public partial class MainWindow : Window
                 bool bandReloaded=await ReloadBand052(link,trace.Add,background:true);
                 await ReadExtra(link,trace,bandReloaded);
                 if(!busy&&!closePending&&!bandReloaded) await RefreshPower051(link,trace.Add);
+                if(!busy&&!closePending) await ReadLcd080(link,trace.Add);
             }
         }
         catch (Exception ex)
@@ -184,6 +185,7 @@ public partial class MainWindow : Window
         {
             if (!background || !wasReady || autoPaused || skipped.Count != skippedBefore || trace.Any(x=>x.StartsWith("Bande VFO A :",StringComparison.Ordinal))) AppendBatch(trace);
             pollDone = null;
+            PaintLcd080();
             if (wasReady != ready && !busy && !closePending) UpdateControls();
             completed.TrySetResult(true);
             if (closePending && !busy) _ = Dispatcher.BeginInvoke(new Action(Close));

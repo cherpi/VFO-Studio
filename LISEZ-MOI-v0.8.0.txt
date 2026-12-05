@@ -1,0 +1,8 @@
+VFO Studio v0.8.0 | HB9VIV
+Base : v0.7.4. Extraire dans un nouveau dossier, ouvrir FT891Control.csproj et lancer Ctrl+F5.
+
+LCD : S-mètre à segments, PO estimée, CONTOUR / NOTCH / WIDTH / SHIFT, mode, CLAR et voyants. Les quatre cadrans d’origine et les autres commandes restent à leur place. Les trois boutons de copie/échange sont sous le LCD.
+
+En mode démo, les données sont simulées. En USB, les nouveaux indicateurs sont en lecture seule et se remplissent progressivement (une requête supplémentaire par cycle RX). Un tiret ou un voyant atténué signifie que la donnée n’est pas disponible. ANT et R.FLT restent non renseignés. Aucune commande d’émission ajoutée.
+
+XAML vérifié comme XML et archive vérifiée. Compilation et rendu WPF Windows non testés.

@@ -56,6 +56,20 @@ internal sealed class CatSession : IDisposable
         if (actual!=wanted) throw new InvalidDataException($"{field.Label} : demandé {wanted}, relu {actual}.");
         return actual;
     }
+    internal string? ReadLcd080(string key,Action<string> log)
+    {
+        if(port is null || profile.ModelId!="FT-891" || !MainWindow.LcdQueries080.Contains(key))return null;
+        try
+        {
+            log("PC > "+key+";");
+            port.DiscardInBuffer();port.Write(key+";");
+            return Receive(key,"LCD "+key,log,250);
+        }
+        catch(System.IO.InvalidDataException){return null;}
+        catch(TimeoutException){return null;}
+        catch(System.IO.IOException){return null;}
+        catch(InvalidOperationException){return null;}
+    }
     public string ReadMenu(string menuId,Action<string> log)
     {
         if(port is null || !MainWindow.IsReadableMenu(menuId)) throw new InvalidOperationException("Menu non disponible en lecture CAT.");

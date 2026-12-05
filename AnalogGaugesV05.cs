@@ -72,6 +72,7 @@ public partial class MainWindow
         if(busy||closePending)return true;
         try{if(await Task.Run(()=>link.Read(Catalog.Tx,log.Add))==0){ShowTx(false);return false;}}
         catch(Exception){ClearTx();return true;}
+        lcdPoRaw080=w;
         if(w is int rawW)
         {
             double estimate=Interpolate(rawW,watts);
@@ -100,6 +101,7 @@ public partial class MainWindow
     }
     private void ClearTx()
     {
+        lcdPoRaw080=null;
         string state=txStatusFailed?"État TX non lu":txVisible?"En attente de mesure":"En veille · RX";
         rf.Set(null,state);swr.Set(null,state);alc.Set(null,state);
     }

@@ -168,6 +168,7 @@ public partial class MainWindow
     private void ResetFeatures()
     {
         ready=false;skipped.Clear();readings.Clear();powerEdited=false;
+        lcdFrames080.Clear();lcdSession080=null;lcdPoRaw080=null;PaintLcd080();
         foreach(var f in Catalog.All)Paint(f);
         foreach(var row in rows.Values)row.Input.Clear();
         ResetMenuValues();

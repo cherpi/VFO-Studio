@@ -50,6 +50,7 @@ public partial class MainWindow
     {
         if(faceReady063)return;
         faceReady063=true;
+        PaintLcd080();
         dialTimer064.Tick+=async (_,_)=>await FlushDial064();
         Closed+=(_,_)=>dialTimer064.Stop();
         FaceKnobImage063.RenderTransform=rotation063;
