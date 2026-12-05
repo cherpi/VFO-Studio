@@ -1,0 +1,3 @@
+VFO Studio v0.8.7 | HB9VIV
+Tous les groupes de paramètres commencent repliés et se replient de nouveau à chaque entrée dans l’onglet Paramètres. Au premier accès de chaque connexion radio, la lecture complète démarre automatiquement en arrière-plan (interface réactive) ; le bouton devient « Recharger tous les paramètres ». Le bouton Arrêter la lecture est masqué, mais la lecture s’arrête toujours à la déconnexion. CAT inchangé.
+Ouvrir FT891Control.csproj, Ctrl+F5. XAML vérifié, compilation Windows non effectuée.

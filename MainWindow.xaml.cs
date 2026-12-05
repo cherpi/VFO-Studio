@@ -31,8 +31,9 @@ public partial class MainWindow : Window
         InitFeatures();
         MainTabs.SelectionChanged += (_, e) =>
         {
-            if (ReferenceEquals(e.Source, MainTabs) && JournalTab.IsSelected)
-                RenderJournal();
+            if(!ReferenceEquals(e.Source,MainTabs))return;
+            if(JournalTab.IsSelected)RenderJournal();
+            if(SettingsTab087.IsSelected) _=OpenSettings087();
         };
         LoadPorts();
         UpdateControls();

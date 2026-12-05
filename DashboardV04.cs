@@ -58,7 +58,7 @@ public partial class MainWindow
         foreach (var group in MenuReference)
         {
             var stack=new StackPanel { Margin=new Thickness(6,3,6,8) };
-            var expander=new Expander { Header=$"{group.Group:00} · {group.Title}", Foreground=Brushes.White, Content=stack, Margin=new Thickness(0,3,0,3),IsExpanded=group.Group<=2 };
+            var expander=new Expander { Header=$"{group.Group:00} · {group.Title}", Foreground=Brushes.White, Content=stack, Margin=new Thickness(0,3,0,3),IsExpanded=false };
             MenuList.Children.Add(expander);
             int index=0;
             foreach(string item in group.Items.Split('|'))
