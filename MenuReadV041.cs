@@ -36,10 +36,12 @@ public partial class MainWindow
                     ToolTip="Appliquer et relire la valeur sur le poste"};
                 input.TextChanged+=(_,_)=>apply.IsEnabled=CanEditRaw081(key,input.Text);
                 apply.Click+=async(_,_)=>await ApplyRawMenu081(key,input.Text);
-                row.Children.Add(input);row.Children.Add(apply);
+                row.Children.Add(input);row.Children.Add(apply);row.Children.Add(InfoButton083(Help083(key,$"{id} {item}")));
                 rawEditors081.Add(key,(input,apply));
             }
         }
+        if(key==ResetId || !IsSafeRawWrite081(key))
+            row.Children.Add(InfoButton083(Help083(key,$"{id} {item}")));
         group.Children.Add(row);
     }
     private void ResetMenuValues()

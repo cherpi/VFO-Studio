@@ -49,6 +49,7 @@ public partial class MainWindow
             sliders.Add(f,slider);row.Children.Add(slider);
         }
         row.Children.Add(input);row.Children.Add(button);
+        row.Children.Add(InfoButton083(Help083(f.Prefix.StartsWith("EX")?f.Prefix[2..]:f.Prefix,f.Label,$"Plage : {f.Min} à {f.Max} ; pas : {f.Step}.")));
         rows.Add(f,(now,input,button));panel.Children.Add(row);
     }
     private async void StepUp_Click(object s,RoutedEventArgs e)=>await Step(1);

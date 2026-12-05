@@ -73,7 +73,7 @@ internal sealed class CatSession : IDisposable
     public string WriteMenu081(string menuId,string digits,Action<string> log)
     {
         if(port is null||profile.ModelId!="FT-891"||!MainWindow.IsReadableMenu(menuId)||
-            menuId[..2] is "05" or "17" or "18" || digits.Length is <1 or >12 || !digits.All(char.IsAsciiDigit))
+            menuId[..2] is "17" or "18" || digits.Length is <1 or >12 || !digits.All(char.IsAsciiLetterOrDigit) || !MainWindow.ValidMenuChoice083(menuId,digits))
             throw new InvalidOperationException("Écriture CAT refusée pour ce menu.");
         string command="EX"+menuId+digits+";";
         log("PC > "+command);
