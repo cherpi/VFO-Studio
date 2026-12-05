@@ -1,0 +1,3 @@
+VFO Studio v0.8.1 | HB9VIV
+Editeur de valeurs CAT brutes pour les menus numériques des groupes 03-16 (hors 05). Charger tous les paramètres, modifier uniquement les chiffres dans le format d’origine, confirmer, puis relire. Menus non numériques, 05 (connexion CAT), 17 (reset), 18 (firmware) restent protégés. Les groupes 01-02 conservent leurs éditeurs validés. Les limites propres à chaque menu ne sont pas toutes documentées/validées : prudence. Le poste peut refuser une valeur. Le programme ne prétend pas que tous les menus sont éditables.
+Projet non compilé sous Windows, test radio requis.

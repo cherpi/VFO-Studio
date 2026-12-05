@@ -70,6 +70,19 @@ internal sealed class CatSession : IDisposable
         catch(System.IO.IOException){return null;}
         catch(InvalidOperationException){return null;}
     }
+    public string WriteMenu081(string menuId,string digits,Action<string> log)
+    {
+        if(port is null||profile.ModelId!="FT-891"||!MainWindow.IsReadableMenu(menuId)||
+            menuId[..2] is "05" or "17" or "18" || digits.Length is <1 or >12 || !digits.All(char.IsAsciiDigit))
+            throw new InvalidOperationException("Écriture CAT refusée pour ce menu.");
+        string command="EX"+menuId+digits+";";
+        log("PC > "+command);
+        port.DiscardInBuffer();port.Write(command);
+        // Re-read is authoritative. A refusal or a mismatch is never reported as success.
+        string actual=ReadMenu(menuId,log);
+        if(actual!=digits)throw new InvalidDataException($"Écriture non confirmée : attendu {digits}, relu {actual}.");
+        return actual;
+    }
     public string ReadMenu(string menuId,Action<string> log)
     {
         if(port is null || !MainWindow.IsReadableMenu(menuId)) throw new InvalidOperationException("Menu non disponible en lecture CAT.");
