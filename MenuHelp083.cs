@@ -28,12 +28,22 @@ public partial class MainWindow
     };
     internal static bool ValidMenuChoice083(string id,string value)
     {
-        if(!value.All(char.IsAsciiLetterOrDigit))return false;
+        if(ExHelp088.TryGetValue(id,out var def) && value.Length!=def.Digits)return false;
+        if(!value.All(c=>char.IsAsciiLetterOrDigit(c)||c is '+' or '-'))return false;
         // Values are checked only where the meaning of the CAT representation is known.
-        if(id=="0506" && value.Length>=4)return new[]{"4800","9600","19200","38400"}.Contains(value.TrimStart('0'));
-        if(id=="0507" && value.Length>=2)return new[]{"10","100","1000","3000"}.Contains(value.TrimStart('0'));
+        if(id=="0506")return value.Length==1 && value[0]>='0' && value[0]<='3';
+        if(id=="0507")return value.Length==1 && value[0]>='0' && value[0]<='3';
         if(id=="0503" && int.TryParse(value,out int level))return level is >=0 and <=10;
         if(id=="0504" && int.TryParse(value,out int beep))return beep is >=0 and <=100;
+        if(ExHelp088.TryGetValue(id,out var known))
+        {
+            if(known.Description.Contains("=",StringComparison.Ordinal))
+            {
+                // Enumerations are exact CAT codes, not physical quantities.
+                var codes=System.Text.RegularExpressions.Regex.Matches(known.Description,@"(?<!\d)(\d{1,2})=");
+                if(codes.Count>0 && !System.Linq.Enumerable.Any(codes.Cast<System.Text.RegularExpressions.Match>(),m=>m.Groups[1].Value==value))return false;
+            }
+        }
         return true;
     }
     private static Button InfoButton083(string description)
@@ -83,6 +93,8 @@ public partial class MainWindow
     }
     private static string Help083(string key,string title,string? fallback=null)
     {
+        if(ExHelp088.TryGetValue(key,out var exact))
+            return title+"\n\n"+exact.Description+"\nFormat CAT : "+exact.Digits+" caractère(s).\nSource : manuel CAT Yaesu FT-891, tableau EX.";
         if(MenuHelpTexts083.TryGetValue(key,out var details))return title+"\n\n"+details;
         if(fallback is not null)return title+"\n\n"+fallback;
         return title+"\n\nValeurs possibles : non vérifiées pour ce menu.\nConserve le format CAT lu (longueur, zéros initiaux).\nNe modifie que des valeurs dont tu connais la signification.";

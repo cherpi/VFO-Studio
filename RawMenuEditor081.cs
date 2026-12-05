@@ -12,7 +12,7 @@ public partial class MainWindow
     private bool CanEditRaw081(string id,string value)=>IsSafeRawWrite081(id)&&
         rawMenus.TryGetValue(id,out var cell)&&cell.Text.Length>0&&
         cell.Text.Length<=12&&cell.Text.All(c=>char.IsAsciiLetterOrDigit(c))&&
-        (id is "0506" or "0507" or "0508" ? value.Length is >=1 and <=12 : value.Length==cell.Text.Length)&&value.All(c=>char.IsAsciiLetterOrDigit(c))&&value!=cell.Text&&ValidMenuChoice083(id,value);
+        (id is "0506" or "0507" or "0508" ? value.Length is >=1 and <=12 : value.Length==cell.Text.Length)&&value.All(c=>char.IsAsciiLetterOrDigit(c)||c is '+' or '-')&&value!=cell.Text&&ValidMenuChoice083(id,value);
     private async Task ApplyRawMenu081(string id,string proposed)
     {
         if(!CanEditRaw081(id,proposed))return;
