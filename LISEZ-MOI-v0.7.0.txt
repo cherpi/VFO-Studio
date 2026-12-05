@@ -1,0 +1,7 @@
+VFO Studio v0.7.0 - HB9VIV
+
+Changements cosmetiques : titre de la fenetre et de la facade, suppression visuelle de la ligne de feedback au-dessus des onglets. Le controle Feedback reste masque dans le XAML pour ne pas casser les messages CAT. Aucune modification des commandes CAT ou de la connexion.
+
+Extraire dans un nouveau dossier, ouvrir FT891Control.csproj et lancer Ctrl+F5.
+
+XML verifie, compilation WPF sous Windows non effectuee.

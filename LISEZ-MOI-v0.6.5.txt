@@ -1,0 +1,9 @@
+FT-891 Control v0.6.5 | Façade
+Extraire dans un nouveau dossier, ouvrir FT891Control.csproj et lancer Ctrl+F5 dans Visual Studio. Les réglages USB mémorisés restent partagés avec la v0.6.4. Le mode démo et le suivi automatique se trouvent sous Connexion USB > Options et lectures manuelles.
+
+Bandes et modes : deux pavés sous les VFO. Le bouton 60 m accorde le VFO A à 5,357 MHz via FA, sans commande PTT. Le manuel Yaesu ne documente pas la sélection 60 m via BS. Ce raccourci n’active ni un canal mémoire ni une autorisation d’émettre.
+
+Accord : la cible s’affiche immédiatement sous la molette, tandis que le grand VFO affiche la fréquence relue. L’intervalle de regroupement CAT de 85 ms est conservé. Lors d’un essai en démo, choisir 60 m puis tourner la molette par pas de 100 Hz.
+
+Validation : structure XML et intégrité du ZIP vérifiées. Compilation WPF et essai radio non réalisés ici.
+Visual in this file was generated with Microsoft Copilot. La façade conserve les visuels de la v0.6.4.

@@ -1,0 +1,7 @@
+FT-891 Control v0.6.1. Nouveau projet complet, la v0.5.3 et la v0.6.0 restent intactes.
+
+La façade graphite se rapproche de la maquette : en-tête compact, grand cadran d'accord, quatre instruments sur une ligne, mode/bande, filtres et puissance. Le cadran répond à la molette, avec deux boutons +/− distincts.
+
+IMPORTANT : le plantage à la connexion n'est pas diagnostiqué sans trace d'exception Windows. La v0.6.1 enregistre maintenant les exceptions .NET dans %LOCALAPPDATA%/FT891Control/errors.log. Si le programme plante, ouvrir ce fichier avec le Bloc-notes et communiquer les dernières lignes. Aucune commande CAT ni logique de lecture n'a été modifiée dans ce correctif d'interface.
+
+Ouvrir FT891Control.csproj, Ctrl+F5, tester Mode démo, puis la connexion en réception. Projet vérifié statiquement ; pas compilé ni testé avec le poste dans cet environnement.

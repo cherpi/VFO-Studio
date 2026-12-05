@@ -1,0 +1,50 @@
+using System.IO;
+using System.Text.Json;
+using System.Windows;
+
+namespace FT891Control;
+
+public partial class MainWindow
+{
+    private sealed record SerialSettings064(string Port,int Baud,bool Rts);
+    private static string SerialPath064()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FT891Control","connection.json");
+    private void OpenConnection064(string message)
+    {
+        if(closePending)return;
+        ConnectionOptions064.IsExpanded=true;
+        Feedback.Text=message;
+    }
+    private async void RestoreConnection064(object sender,RoutedEventArgs e)
+    {
+        Loaded-=RestoreConnection064;
+        if(busy||session is not null||closePending)return;
+        SerialSettings064? saved;
+        try
+        {
+            var path=SerialPath064();
+            if(!File.Exists(path)){ConnectionOptions064.IsExpanded=true;return;}
+            saved=JsonSerializer.Deserialize<SerialSettings064>(File.ReadAllText(path));
+            if(saved is null||string.IsNullOrWhiteSpace(saved.Port)||!Rates.Items.Contains(saved.Baud))
+                throw new InvalidDataException("Réglages CAT invalides.");
+        }
+        catch(Exception ex){OpenConnection064("Réglages CAT non chargés : "+ex.Message);return;}
+        Rates.SelectedItem=saved.Baud;
+        UseRts.IsChecked=saved.Rts;
+        string? port=Ports.Items.OfType<string>().FirstOrDefault(p=>String.Equals(p,saved.Port,StringComparison.OrdinalIgnoreCase));
+        if(port is null){OpenConnection064($"Le port {saved.Port} est introuvable. Actualise la liste ou choisis le nouveau port du FT-891.");return;}
+        Ports.SelectedItem=port;
+        await ConnectUsb064();
+    }
+    private static void SaveConnection064(string port,int baud,bool rts)
+    {
+        string path=SerialPath064();
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string temporary=path+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try
+        {
+            File.WriteAllText(temporary,JsonSerializer.Serialize(new SerialSettings064(port,baud,rts)));
+            File.Move(temporary,path,overwrite:true);
+        }
+        finally { if(File.Exists(temporary))File.Delete(temporary); }
+    }
+}

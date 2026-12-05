@@ -1,0 +1,10 @@
+FT-891 Control v0.6.0 | Console graphite
+
+Projet source complet basé sur la chaîne de mises à jour officielle de la v0.5.3. Extraire dans un nouveau dossier, ouvrir FT891Control.csproj dans Visual Studio Community, puis Ctrl+F5. Aucun script de mise à jour. Conserver la v0.5.3.
+
+1. Démarrer en Mode démo. Le VFO A, les quatre cadrans et les rangées de boutons restent visibles à la taille de fenêtre prévue ; défiler si l’écran est trop petit.
+2. Le module Accord réutilise le réglage de pas, le VFO cible et les boutons −/+ ; la molette dans la zone des deux boutons appelle le même réglage. Le grand cadran rotatif de la maquette est interprété ici par des commandes au pas, pas par un bouton à faire tourner avec la souris.
+3. Faire un essai 20 m → 40 m, puis choisir un mode et utiliser le curseur RF. En démo, les changements ne sont pas envoyés au matériel. Vérifier les quatre cadrans et l’aperçu RX/TX.
+4. Ensuite seulement, tester sur USB en réception. Configuration, Profils et Journal CAT complet restent disponibles. Le journal compact est repliable.
+
+La logique de lecture/écriture CAT, la table SWR et le délai RF sont repris de la v0.5.3. Pas de PTT ajouté. Vérification statique des sources et du câblage XAML ; pas de compilation WPF ni test matériel réalisés ici.
