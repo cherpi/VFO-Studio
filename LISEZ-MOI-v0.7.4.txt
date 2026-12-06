@@ -2,4 +2,4 @@ VFO Studio 0.7.4 | HB9VIV
 
 New: Yaesu model selector under USB connection (FT-891 only), model badge in the top bar before CAT status. Model is saved with COM, baud and RTS; old connection.json without a Model field migrates to FT-891. Profile contract is in RadioProfiles074.cs; CatSession accepts the selected profile and checks its supported command catalogue. No CAT protocol was changed for FT-891. A future model must provide its own command definitions and its own tested implementation; adding a dropdown item alone is not sufficient.
 
-Open FT891Control.csproj in Visual Studio and press Ctrl+F5. Test in demo first, then with FT-891. XAML XML parsed and archive checked; Windows compilation and hardware tests not performed.
+Open VFO-Studio.csproj in Visual Studio and press Ctrl+F5. Test in demo first, then with FT-891. XAML XML parsed and archive checked; Windows compilation and hardware tests not performed.

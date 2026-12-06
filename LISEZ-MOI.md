@@ -1,6 +1,6 @@
 # FT-891 Control 0.4.1
 
-Extraire dans un nouveau dossier, ouvrir FT891Control.csproj dans Visual Studio Community, puis Ctrl+F5. Aucun script PowerShell nécessaire.
+Extraire dans un nouveau dossier, ouvrir VFO-Studio.csproj dans Visual Studio Community, puis Ctrl+F5. Aucun script PowerShell nécessaire.
 
 La connexion lit la consigne RF et les réglages radio, sans les modifier. En démo, 50 W doivent s’afficher à la connexion. En USB, la valeur est celle du poste. Utilise Lire la puissance si nécessaire ; voir PC; dans le Journal CAT. Le curseur est actif si la lecture a abouti.
 

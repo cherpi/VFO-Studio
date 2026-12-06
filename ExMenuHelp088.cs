@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     // YAESU FT-891 CAT Operation Reference Book, EX table, pp. 7-9.

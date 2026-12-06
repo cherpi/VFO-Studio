@@ -6,7 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {
@@ -172,7 +172,7 @@ public partial class MainWindow
     private readonly List<(TextBlock Text,string Fr,string En)> filterHeaders016=new();
     private void RefreshFilterHeaders016()
     {
-        foreach(var (text,fr,en) in filterHeaders016)text.Text=english071?en:fr;
+        foreach(var (text,fr,_) in filterHeaders016)text.Text=Translate092(fr);
     }
     private void PaintQuick(Field f)
     {
@@ -181,7 +181,7 @@ public partial class MainWindow
         bool valid=possible&&readings.TryGetValue(f,out _);
         int value=valid?readings.GetValueOrDefault(f):0;
         bool on=valid&&f.IsOn(value);
-        string state=valid?(on?"ON":"OFF"):(possible&&!skipped.Contains(f)?"?":"N/D");
+        string state=valid?(on?"ON":"OFF"):(possible&&!skipped.Contains(f)?"?":Tr("N/D"));
         bool cut=IsCut016(f);
         string text;
         if(cut)text=valid?(on?value.ToString("00"):"OFF"):state;                  // coupe-bas / coupe-haut : 00 = OFF, 01+ = fréquence
@@ -189,9 +189,9 @@ public partial class MainWindow
         {
             var names=f.StateNames;
             string shown=valid?(value>=0&&value<names.Length?names[value]:value.ToString()):state;
-            text=FilterLabel015(f,english071)+" · "+shown;
+            text=Translate092(FilterLabel015(f,false))+" · "+shown;
         }
-        else text=FilterLabel015(f,english071)+" · "+state;
+        else text=Translate092(FilterLabel015(f,false))+" · "+state;
         if(!Equals(badge.Button.Content,text))badge.Button.Content=text;
         Brush color=on?FilterOn016:FilterOff016;
         if(!ReferenceEquals(badge.Button.Background,color))badge.Button.Background=color;
@@ -199,9 +199,9 @@ public partial class MainWindow
         if(cut)
         {
             string menu=f.Prefix.Length==6?f.Prefix[2..4]+"-"+f.Prefix[4..]:f.Prefix[2..];
-            tip=english071?"Cut-off code: 00 = OFF, 01 or more = cut-off frequency (radio menu "+menu+")":"Code de coupure : 00 = OFF, 01 et plus = fréquence de coupure (menu radio "+menu+")";
+            tip=TrF("Code de coupure : 00 = OFF, 01 et plus = fréquence de coupure (menu radio {0})",menu);
         }
-        else if(f.States is not null)tip=english071?"Click to cycle through: "+string.Join(" → ",f.StateNames):"Clic = état suivant : "+string.Join(" → ",f.StateNames);
+        else if(f.States is not null)tip=TrF("Clic = état suivant : {0}",string.Join(" → ",f.StateNames));
         badge.Button.ToolTip=tip;
         badge.Button.IsEnabled=ready&&!busy&&!closePending&&!txVisible&&possible&&valid;
     }

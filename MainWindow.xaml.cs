@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow : Window
 {
@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     {
         Catalog.Use(RadioSpecs090.LoadSelected());   // modèle de radio : fixé au démarrage, avant la construction de l'interface
         InitializeComponent();
-        // Version unique : lue depuis le projet (FT891Control.csproj <Version>) pour le titre ET le bandeau.
+        // Version unique : lue depuis le projet (VFO-Studio.csproj <Version>) pour le titre ET le bandeau.
         var asmVersion=typeof(MainWindow).Assembly.GetName().Version;
         string versionText=asmVersion is null?"?":$"{asmVersion.Major}.{asmVersion.Minor}.{asmVersion.Build}";
         Title=$"VFO Studio | HB9VIV | v{versionText} | {Catalog.Spec.Id}";
@@ -40,7 +40,6 @@ public partial class MainWindow : Window
         {
             // Les menus EX (onglet Paramètres) ont une autre numérotation sur FT-991A / FTDX3000 : non portés dans cette version.
             SettingsTab087.IsEnabled=false;
-            SettingsTab087.ToolTip="Menus EX : disponibles pour le FT-891 uniquement dans cette version. / EX menus: FT-891 only in this version.";
         }
         MainTabs.SelectionChanged += (_, e) =>
         {

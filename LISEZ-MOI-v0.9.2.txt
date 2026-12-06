@@ -1,0 +1,38 @@
+VFO Studio v0.9.2 - projet complet (sources) - VERSION DE TEST
+
+NOUVEAUTES 0.9.2 : TUNER D'ANTENNE INTERNE (ATU) ET SELECTION D'ANTENNE
+Onglet Pilotage, dans la zone libre a gauche des boutons A -> B / B -> A / A/B. FT-891 : rien ne change (panneau masque).
+
+1) FT-991A et FTDX3000 : tuner d'antenne interne
+   - Bouton "ATU . ON/OFF" : active / desactive le tuner (AC001; / AC000;). Vert = actif. La valeur est relue sur le poste,
+     et mise a jour a chaque scrutation (un changement fait a la main sur le poste apparait a l'ecran).
+   - Bouton "Lancer l'accord" : envoie AC002;, attend la fin de l'emission (20 s au maximum), relit l'etat de l'ATU et inscrit
+     le resultat dans le Journal CAT / l'apercu en bas de fenetre.
+     ATTENTION : le poste emet une porteuse pendant l'accord. Antenne ou charge fictive connectee.
+     Refuse si le poste est deja en emission. Si le poste ne repond pas a AC;, les deux boutons restent grises ("ATU . N/D").
+   - Message particulier : "aucune emission detectee" = AC002; envoye mais le poste n'a pas emis dans les 2,5 s
+     (verifie dans les menus du poste que le tuner INTERNE est selectionne).
+
+2) FTDX3000 seulement : selection d'antenne
+   - Trois boutons ANT 1 / ANT 2 / ANT 3 a droite du bouton d'accord. L'antenne active (AN0; relu a chaque scrutation) est en dore.
+   - Un clic envoie AN01; / AN02; / AN03; puis relit. Si l'antenne 3 est reglee en reception seule dans les menus du poste
+     (menu 032 ANT3 SETTING), le poste peut refuser AN03; : le refus est affiche, rien n'est modifie.
+   - Selon le menu 031 ANT SELECT (BAND / STACK), le poste memorise l'antenne par bande.
+
+3) Langues : textes et messages ajoutes en francais, anglais, allemand, italien, espagnol, portugais.
+   Traductions proposees par l'assistant : a faire relire par un locuteur natif (acoplador / accordatore / Antennentuner...).
+
+TRAMES (details dans CAT-MODELES-v0.9.2.md, section 10)
+   ATU : ecriture AC000; AC001; AC002; - lecture AC; -> AC00x;       Antenne : ecriture AN01; AN02; AN03; - lecture AN0; -> AN0x0;
+   Verifie dans les manuels CAT FTDX3000 (2006-D) et FT-991A. Format AC identique sur les deux postes.
+
+VALIDATION : aucune compilation .NET ni essai sur un poste reel dans l'environnement de redaction. Controles faits : syntaxe C# de
+tous les fichiers (analyseur tree-sitter, identique a celle de la v0.9.1 : 0 erreur), XAML bien forme, noms XAML <-> code croises,
+simulation des trames AC / AN et de la chaine de traduction (5 langues). A verifier sur le poste (voir CAT-MODELES-v0.9.2.md, section 7,
+points 6 a 8) : comportement de AC002; ATU eteint, valeur de AC; pendant l'accord, TX; pendant la porteuse.
+
+LIMITES : pas de bouton "Arreter l'accord" (le bouton TUNE du poste l'interrompt) ; ATU et antenne non ajoutes au FT-891 ;
+selection d'antenne de RECEPTION (RX ANT) du FTDX3000 non geree.
+
+-------------------------------------------------------------------------------------------------
+Reste de la v0.9.1 : voir LISEZ-MOI-v0.9.1.txt.

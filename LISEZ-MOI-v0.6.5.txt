@@ -1,5 +1,5 @@
 FT-891 Control v0.6.5 | Façade
-Extraire dans un nouveau dossier, ouvrir FT891Control.csproj et lancer Ctrl+F5 dans Visual Studio. Les réglages USB mémorisés restent partagés avec la v0.6.4. Le mode démo et le suivi automatique se trouvent sous Connexion USB > Options et lectures manuelles.
+Extraire dans un nouveau dossier, ouvrir VFO-Studio.csproj et lancer Ctrl+F5 dans Visual Studio. Les réglages USB mémorisés restent partagés avec la v0.6.4. Le mode démo et le suivi automatique se trouvent sous Connexion USB > Options et lectures manuelles.
 
 Bandes et modes : deux pavés sous les VFO. Le bouton 60 m accorde le VFO A à 5,357 MHz via FA, sans commande PTT. Le manuel Yaesu ne documente pas la sélection 60 m via BS. Ce raccourci n’active ni un canal mémoire ni une autorisation d’émettre.
 

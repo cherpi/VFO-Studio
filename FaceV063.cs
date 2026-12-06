@@ -5,7 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {
@@ -44,15 +44,13 @@ public partial class MainWindow
         if(string.Equals(id,Catalog.Spec.Id,StringComparison.OrdinalIgnoreCase)){UpdateRadioModel074();return;}
         // Les commandes, les plages et les boutons dépendent du modèle : l'application redémarre pour reconstruire
         // toute l'interface proprement (aucune reconstruction partielle, aucun mélange de commandes).
-        string text=english071
-            ? $"VFO Studio must restart to use the {id} command set.\n\nRestart now?"
-            : $"VFO Studio doit redémarrer pour utiliser les commandes du {id}.\n\nRedémarrer maintenant ?";
+        string text=TrF("VFO Studio doit redémarrer pour utiliser les commandes du {0}.\n\nRedémarrer maintenant ?",id);
         if(MessageBox.Show(this,text,"VFO Studio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.Yes)!=MessageBoxResult.Yes)
         {RevertRadioModel074();return;}
         try{RadioSpecs090.SaveSelected(id);}
         catch(Exception ex)
         {
-            Feedback.Text=(english071?"Model choice not saved: ":"Choix du modèle non enregistré : ")+ex.Message;
+            Feedback.Text=Tr("Choix du modèle non enregistré : ")+ex.Message;
             RevertRadioModel074();return;
         }
         RestartApplication090();
@@ -67,7 +65,7 @@ public partial class MainWindow
         }
         catch(Exception ex)
         {
-            Feedback.Text=(english071?"Automatic restart failed, please relaunch the application: ":"Redémarrage automatique impossible, relance l'application : ")+ex.Message;
+            Feedback.Text=Tr("Redémarrage automatique impossible, relance l'application : ")+ex.Message;
             return;
         }
         Close();

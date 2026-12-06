@@ -1,10 +1,10 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="FT891Control.MainWindow" Title="VFO Studio | HB9VIV | v0.9.0" Width="1536" Height="1030" MinWidth="900" MinHeight="630" WindowStartupLocation="CenterScreen" Background="#191D20" Foreground="#E9F3FE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="VFOStudio.MainWindow" Title="VFO Studio | HB9VIV | v0.9.1" Width="1536" Height="1030" MinWidth="900" MinHeight="630" WindowStartupLocation="CenterScreen" Background="#191D20" Foreground="#E9F3FE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Face063.xaml" />
       </ResourceDictionary.MergedDictionaries>
-      <!-- v0.9.0: console faders, studio-grade look (rail LED, metal cap, double scale). -->
+      <!-- v0.9.1: console faders, studio-grade look (rail LED, metal cap, double scale). -->
       <Style x:Key="FaderFill0814" TargetType="RepeatButton">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
@@ -284,11 +284,15 @@
         <ComboBox x:Name="LanguagePicker071" Style="{StaticResource DarkCombo072}" Width="112" Height="28" Margin="16,0,0,0" VerticalAlignment="Center" SelectionChanged="LanguagePicker071_Changed" ToolTip="Language / Langue" Background="#30383E" Foreground="#FFFFFF">
           <ComboBoxItem Content="Français" Tag="fr" Background="#101315" Foreground="White" />
           <ComboBoxItem Content="English" Tag="en" Background="#101315" Foreground="White" />
+          <ComboBoxItem Content="Deutsch" Tag="de" Background="#101315" Foreground="White" />
+          <ComboBoxItem Content="Italiano" Tag="it" Background="#101315" Foreground="White" />
+          <ComboBoxItem Content="Español" Tag="es" Background="#101315" Foreground="White" />
+          <ComboBoxItem Content="Português" Tag="pt" Background="#101315" Foreground="White" />
         </ComboBox>
       </WrapPanel>
       <StackPanel Orientation="Horizontal">
         <TextBlock Text="VFO STUDIO" FontSize="25" FontWeight="Bold" Foreground="#E9EEF1" VerticalAlignment="Center" />
-        <TextBlock x:Name="VersionText016" Text="  |  RADIO CONTROL CONSOLE  ·  HB9VIV  ·  V0.9.0" FontSize="11" Foreground="#A4ADB4" VerticalAlignment="Center" />
+        <TextBlock x:Name="VersionText016" Text="  |  RADIO CONTROL CONSOLE  ·  HB9VIV  ·  V0.9.2" FontSize="11" Foreground="#A4ADB4" VerticalAlignment="Center" />
       </StackPanel>
     </DockPanel>
     <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="0,0,0,5" Padding="4,2" CornerRadius="4" BorderBrush="#41484D" Background="#282C30">
@@ -314,6 +318,7 @@
             </StackPanel>
             <CheckBox x:Name="UseRts" Content="CAT RTS" Foreground="#E9F3FE" Margin="0,0,14,10" VerticalAlignment="Bottom" />
             <Button x:Name="Demo" Content="Connecter" VerticalAlignment="Bottom" Margin="0,0,0,5" Click="ConnectUsbClick064" Padding="8,4" Background="#295F80" />
+            <Button Content="Mode démo" Click="Demo_Click" VerticalAlignment="Bottom" Margin="0,0,0,5" Padding="8,4" x:Name="AdvancedDemo064" />
           </WrapPanel>
           <Expander Header="Options et lectures manuelles" Foreground="#CAD5DE" Visibility="Collapsed">
             <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto">
@@ -324,7 +329,6 @@
                 <Button x:Name="PreviewGauges" Content="Aperçu RX / TX" Click="PreviewGauges_Click" Visibility="Collapsed" HorizontalAlignment="Left" Margin="8,0,0,0" DockPanel.Dock="Right" />
                 <Button x:Name="ReadRx" Content="Lire les réglages radio" Click="ReadRx_Click" HorizontalAlignment="Left" />
                 <StackPanel x:Name="RxList" />
-                <Button Content="Mode démo" Click="Demo_Click" HorizontalAlignment="Left" Margin="0,4,0,4" x:Name="AdvancedDemo064" />
               </StackPanel>
             </ScrollViewer>
           </Expander>
@@ -408,6 +412,20 @@
               <Button x:Name="CopyReverse" Content="B → A" Click="CopyReverse_Click" />
               <Button x:Name="Swap" Content="A/B" ToolTip="Échanger les deux fréquences, sans commande de changement de mode" Click="Swap_Click" />
             </UniformGrid>
+            <!-- v0.9.2 : tuner d'antenne interne (FT-991A, FTDX3000) et sélection d'antenne (FTDX3000), à gauche de A → B / B → A / A/B.
+                 Le panneau reste masqué pour les postes qui n'ont pas ces commandes ; les textes viennent de PaintAtu092 / InitAtu092. -->
+            <Grid x:Name="AtuPanel092" Canvas.Left="32" Canvas.Top="179" Width="500" Height="43" Visibility="Collapsed">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="132" /><ColumnDefinition Width="150" /><ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Button x:Name="AtuToggle092" Grid.Column="0" Content="ATU · ?" Padding="6,7" Click="AtuToggle092_Click" />
+              <Button x:Name="AtuTune092" Grid.Column="1" Content="Lancer l’accord" Padding="6,7" Click="AtuTune092_Click" />
+              <UniformGrid x:Name="AntPanel092" Grid.Column="2" Rows="1" Columns="3" Visibility="Collapsed">
+                <Button x:Name="Ant1092" Content="ANT 1" Tag="1" Padding="4,7" Click="Antenna092_Click" />
+                <Button x:Name="Ant2092" Content="ANT 2" Tag="2" Padding="4,7" Click="Antenna092_Click" />
+                <Button x:Name="Ant3092" Content="ANT 3" Tag="3" Padding="4,7" Click="Antenna092_Click" />
+              </UniformGrid>
+            </Grid>
             <Grid Canvas.Left="32" Canvas.Top="228" Width="960" Height="128">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
               <Border Background="#171B1E" BorderBrush="#495257" BorderThickness="1" CornerRadius="5" Padding="7,3,7,5">

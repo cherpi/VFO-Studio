@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     // All menu 05 entries are eligible. Reset and firmware remain protected.
@@ -37,7 +37,7 @@ public partial class MainWindow
                 return;
             }
             rawMenus[id].Text=actual;
-            rawMenus[id].ToolTip="Relu après écriture : "+actual;
+            SetTip092(rawMenus[id],"Relu après écriture : {0}",actual);
             if(rawEditors081.TryGetValue(id,out var editor))
             {editor.Input.Text=actual;editor.Apply.IsEnabled=false;}
             Feedback.Text=$"Menu {id.Insert(2,"-")} : valeur confirmée {actual}.";

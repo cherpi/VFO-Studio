@@ -2,7 +2,7 @@ VFO Studio v0.8.16 - projet complet (sources) - VERSION DE TEST
 
 VERSION AFFICHEE
 - Le "V0.8.10" du bandeau en haut etait un texte ecrit en dur, non modifie jusqu'ici.
-  Titre de fenetre ET bandeau sont maintenant lus automatiquement depuis <Version> de FT891Control.csproj.
+  Titre de fenetre ET bandeau sont maintenant lus automatiquement depuis <Version> de VFO-Studio.csproj.
 
 PANNEAU "FILTRES" (pleine largeur) - 4 familles
 - Reduction de bruit : NB, DNR, Notch auto, Notch manuel

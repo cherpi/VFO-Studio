@@ -2,12 +2,12 @@ using System.IO;
 using System.Text.Json;
 using System.Windows;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {
     private sealed record SerialSettings064(string Port,int Baud,bool Rts,string? Model=null);
-    private static string SerialPath064()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FT891Control","connection.json");
+    private static string SerialPath064()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VFO-Studio","connection.json");
     private void OpenConnection064(string message)
     {
         if(closePending)return;

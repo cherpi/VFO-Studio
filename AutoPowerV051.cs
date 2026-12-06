@@ -5,7 +5,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     private static readonly (string Name,int Low,int High)[] Bands051=[("160 m",1810000,2000000),("80 m",3500000,3800000),("60 m",5351500,5366500),

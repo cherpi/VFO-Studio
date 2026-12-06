@@ -8,7 +8,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     private enum FaderGroup014 { Audio, Rf, Filters }
@@ -171,8 +171,8 @@ public partial class MainWindow
             bool hasNarrow=readings.TryGetValue(narrowField,out int narrowValue);
             foreach(var (slider,def) in faderDefinitions089)
             {
-                captions089[slider].Text=english071?def.En:def.Fr;
-                foreach(var (grp,fr,en) in GroupNames014)groupHeaders014[grp].Text=english071?en:fr;
+                captions089[slider].Text=def.Fr;               // abréviations radio, identiques dans toutes les langues
+                foreach(var (grp,fr,_) in GroupNames014)groupHeaders014[grp].Text=Translate092(fr);
                 Field? active=ActiveField013(def);
                 bool refused=active is not null&&skipped.Contains(active);
                 bool available=ready&&session is not null&&active is not null&&readings.ContainsKey(active);
@@ -191,9 +191,9 @@ public partial class MainWindow
                     slider.Maximum=Math.Min(def.Max,powerCap(hzNow));
                 slider.IsEnabled=available&&!busy&&!txVisible;
                 leds089[slider].Fill=Hex014(available?AccentHex014(def.Group):refused?"#E5484D":"#3A4650");
-                slider.ToolTip=available?(english071?"Drag to adjust. CAT write after 600 ms, then read-back check.":"Glisser pour régler. Écriture CAT après 600 ms, puis relecture de contrôle.")
-                    :refused?(english071?"Not available in the radio's current state (CAT answer ?;). Change mode to retry the reading.":"Indisponible dans l'état actuel du poste (réponse ?; au CAT). Change de mode pour relancer la lecture.")
-                    :(english071?"Waiting for CAT reading.":"En attente de lecture CAT.");
+                slider.ToolTip=available?Tr("Glisser pour régler. Écriture CAT après 600 ms, puis relecture de contrôle.")
+                    :refused?Tr("Indisponible dans l'état actuel du poste (réponse ?; au CAT). Change de mode pour relancer la lecture.")
+                    :Tr("En attente de lecture CAT.");
                 if(!delays089[slider].IsEnabled)
                 {
                     if(available)

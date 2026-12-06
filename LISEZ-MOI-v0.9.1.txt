@@ -1,0 +1,68 @@
+VFO Studio v0.9.1 - projet complet (sources) - VERSION DE TEST
+
+NOUVEAUTES 0.9.1
+1) BOUTON "MODE DEMO"
+   - Il est maintenant a droite du bouton "Connecter", dans le panneau "Connexion USB".
+   - Il est grise des qu'une session est ouverte (radio reelle OU demo) et se reactive apres "Deconnecter".
+   - Info-bulle : "Simule le poste choisi : aucune donnee n'est envoyee a la radio."
+   - (Depuis la v0.8.15 ce bouton etait cache dans le panneau "Options et lectures manuelles", masque.)
+
+2) QUATRE NOUVELLES LANGUES : Deutsch, Italiano, Espanol, Portugues (portugais europeen)
+   - Choix dans la liste de langues en haut a droite ; le choix est memorise (%LOCALAPPDATA%\VFO-Studio\language.json).
+   - Tout ce qui existait en anglais existe maintenant dans les 5 langues : libelles, boutons, onglets, titres de panneaux,
+     filtres, console de curseurs, jauges, info-bulles, boites de dialogue, ligne d'etat et messages d'erreur CAT courants.
+   - Le texte de la ligne d'etat est re-traduit des qu'on change de langue.
+   - Tutoiement dans tous les messages (comme en francais).
+   - NON TRADUIT (comme en anglais) : les noms de menus du poste (AGC FAST DELAY...), les abreviations radio (NB, DNR, SHIFT...),
+     le Journal CAT (lignes techniques), les fenetres d'aide "i" de l'onglet Parametres, et la fenetre d'erreur fatale.
+   - Traductions : proposees par l'assistant, a faire relire par un locuteur natif pour la terminologie radio.
+   - Corrections de l'anglais : les titres de filtres (REDUCTION DE BRUIT...) et les noms Notch auto / Attenuateur
+     auraient pu s'afficher en francais ; verifie et corrige. Les titres des groupes de l'onglet Parametres
+     (Emission, Accord, Reinitialisation...) sont aussi traduits (ils restaient en francais en anglais).
+
+3) CORRECTIF (defaut de ma v0.9.0)
+   - Le champ "Saisie" de frequence refusait tout ce qui depassait 56 MHz, meme sur FT-991A (jusqu'a 470 MHz : 144 et 432 MHz impossibles).
+     La limite vient maintenant du poste choisi : FT-891 56 MHz, FTDX3000 60 MHz, FT-991A 470 MHz.
+
+VALIDATION : aucune compilation .NET ni essai a l'ecran dans l'environnement de redaction. Controles faits : syntaxe C# de tous les fichiers
+(meme analyseur que celui qui reconnait sans erreur la v0.8.17), XAML valide, references croisees, et simulation de la logique de traduction
+sur 81 messages types x 5 langues.
+
+-------------------------------------------------------------------------------------------------
+RAPPEL v0.9.0 (support FT-991A et FTDX3000)
+
+CE QUI CHANGE
+- Trois postes sont pris en charge : FT-891 (inchange), FT-991A, FTDX3000.
+- Chaque poste a son propre catalogue de commandes CAT, construit d'apres son manuel CAT.
+  Le tableau comparatif complet est dans CAT-MODELES-v0.9.0.md (a lire en premier).
+- Choix du poste : liste "Modele Yaesu" dans l'ecran de connexion. Le changement redemarre l'application
+  (le choix est memorise dans %LOCALAPPDATA%\VFO-Studio\model.json). Pas de changement possible pendant une connexion.
+- Controle d'identite a la connexion : ID; doit repondre ID0650 (FT-891), ID0670 (FT-991A) ou ID0462 (FTDX3000).
+  Si l'identite recue differe du modele choisi, la connexion est interrompue : aucune commande d'un autre modele n'est envoyee.
+- Titre de la fenetre : version + modele.
+
+DIFFERENCES PRISES EN COMPTE (extrait ; details dans CAT-MODELES-v0.9.0.md)
+- Frequence : 9 chiffres (FT-891, FT-991A) ou 8 chiffres (FTDX3000). Affichage a 9 chiffres ; le chiffre des 100 MHz n'apparait que sur FT-991A (144 / 430 MHz).
+- Bandes : FT-991A ajoute 60 m (BS02), 2 m (BS15), 70 cm (BS16). FT-891 et FTDX3000 : 60 m par accord direct.
+- Modes : FT-991A 14 modes (DATA-FM, C4FM), FTDX3000 13 modes (PKT-FM). Noms propres a chaque poste (CW-U/CW-L, PKT-L/PKT-U...).
+- Plages : RF GAIN 0-30 / 0-255 ; SQL 0-100 / 0-255 (FTDX3000) ; NB LEVEL 0-10 / 0-100 (FTDX3000) ; MONI mini 1 (FTDX3000) ; SHIFT +-1200 / +-1000 (FTDX3000).
+- Formats : IS et SH sans chiffre P2 sur FT-991A / FTDX3000 ; CONTOUR / APF du FTDX3000 = un seul registre CO00 (00 / 01 / 02) ;
+  frequence de CONTOUR FTDX3000 = 01-40 (x 100 Hz).
+- Largeur (WIDTH) : tables propres au FTDX3000 (SSB large jusqu'a 4000 Hz, CW / RTTY large jusqu'a 2400 Hz).
+- Boutons : atténuateur FTDX3000 a 4 etats (OFF / 6 / 12 / 18 dB) ; préampli IPO / AMP 1 / AMP 2 (FT-991A, FTDX3000) ; NB FTDX3000 OFF / ON / WIDE
+  (un clic passe a l'etat suivant).
+- Coupe-bas / coupe-haut : numeros de menu EX propres a chaque poste.
+- FT-991A : puissance limitee a 50 W en 144 / 430 MHz (curseur RF PWR).
+
+LIMITES DE CETTE VERSION
+- Onglet Parametres (menus EX) : FT-891 uniquement (numerotation differente sur les deux autres postes).
+- Ecran LCD simule (lampes et barres detaillees) : FT-891 uniquement. S-metre, wattmetre, ROS, ALC fonctionnent sur les trois.
+- Table d'etalonnage du wattmetre FTDX3000 : absente du manuel CAT, estimation indicative.
+- NON VALIDE ICI : aucune compilation .NET, aucun essai sur un poste reel (FT-991A et FTDX3000 non disponibles).
+  Les trames sont issues des manuels ; elles doivent etre verifiees sur le materiel (voir section 7 du tableau).
+
+CORRECTION FT-891
+- Bouton CW APF : la trame etait CO20..., la bonne est CO02... (manuel FT-891 p.6).
+
+POUR ESSAYER SANS POSTE
+- Choisir le modele, laisser l'application redemarrer, puis "Mode demo" : l'interface complete du modele s'affiche avec des donnees simulees.

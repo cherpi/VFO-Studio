@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     public sealed record SavedProfile(int Version,string Model,bool Demo,Dictionary<string,int> Values);
@@ -23,13 +23,15 @@ public partial class MainWindow
         StepSize.SelectedIndex = 1;
         foreach (var (name,hz,code) in Catalog.Spec.Bands)
         {
-            string tip=code is null ? "Accord VFO A à "+(hz/1e6).ToString("0.000",CultureInfo.InvariantCulture).Replace('.',',')+" MHz (sans commande BS)" : "Sélection de la bande "+name;
-            var button=new Button{Content=name,Padding=new Thickness(8,6,8,6),Margin=new Thickness(0,0,5,4),ToolTip=tip};
+            var button=new Button{Content=name,Padding=new Thickness(8,6,8,6),Margin=new Thickness(0,0,5,4)};
+            if(code is null)SetTip092(button,()=>TrF("Accord VFO A à {0} MHz (sans commande BS)",FormatMHz092(hz)));
+            else SetTip092(button,"Sélection de la bande {0}",name);
             button.Click+=async (_,_)=>await SelectRadioBand053(name,hz); Bands.Children.Add(button);
         }
         Bands.Columns=Math.Max(6,(Catalog.Spec.Bands.Length+1)/2);Bands.Rows=2;
         foreach(var field in Catalog.Rx.Where(x=>x!=Power)) MakeRow(field,RxList);
         InitV04();
+        InitAtu092();
     }
     private void MakeRow(Field f,Panel panel)
     {
@@ -37,7 +39,8 @@ public partial class MainWindow
         var label=new TextBlock{Text=f.Label,Foreground=Brushes.White,Width=(panel==RxList?162:290),VerticalAlignment=VerticalAlignment.Center};
         var now=new TextBlock{Text="—",Foreground=Brushes.LightSkyBlue,Width=65,VerticalAlignment=VerticalAlignment.Center};
         var input=new TextBox{Width=70,Margin=new Thickness(0,0,8,0),VerticalContentAlignment=VerticalAlignment.Center};
-        var button=new Button{Content="Appliquer",ToolTip=$"{f.Min} à {f.Max}, pas {f.Step}"};
+        var button=new Button{Content="Appliquer"};
+        SetTip092(button,"{0} à {1}, pas {2}",f.Min,f.Max,f.Step);
         button.Click+=async (_,_)=>{
             if(!int.TryParse(input.Text.Trim(),NumberStyles.None,CultureInfo.InvariantCulture,out int v)||!f.Valid(v))
             {Feedback.Text=$"Saisis une valeur entre {f.Min} et {f.Max}, pas {f.Step}.";return;}
@@ -82,8 +85,9 @@ public partial class MainWindow
     private Field Selected=>Vfo.SelectedIndex==1?Catalog.B:Catalog.A;
     private async void Tune_Click(object s,RoutedEventArgs e)
     {
-        if(!decimal.TryParse(MHz.Text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal value)|| value<0.030m||value>56m||value*1000000m!=decimal.Truncate(value*1000000m))
-        {Feedback.Text="Saisis une fréquence en MHz entre 0,030 et 56, avec au plus six décimales.";return;}
+        decimal low=Catalog.A.Min/1000000m,high=Catalog.A.Max/1000000m;       // limites du poste choisi (FT-891 : 56 MHz, FTDX3000 : 60 MHz, FT-991A : 470 MHz)
+        if(!decimal.TryParse(MHz.Text.Trim().Replace(',','.'),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out decimal value)|| value<low||value>high||value*1000000m!=decimal.Truncate(value*1000000m))
+        {Feedback.Text=$"Saisis une fréquence en MHz entre {low.ToString("0.000",CultureInfo.InvariantCulture).Replace('.',',')} et {high.ToString("0.######",CultureInfo.InvariantCulture).Replace('.',',')}, avec au plus six décimales.";return;}
         await Set(Selected,(int)(value*1000000m));
     }
     private async void CopyVfo_Click(object s,RoutedEventArgs e)=>await Work(async (link,log)=>{
@@ -145,6 +149,7 @@ public partial class MainWindow
     private void Paint(Field f)
     {
         PaintQuick(f);
+        if(f==Catalog.Spec.Atu||f==Catalog.Spec.Antenna)PaintAtu092();
         if(f==Catalog.A||f==Catalog.B)RefreshDial065();
         if(f==Catalog.A)PaintDigits();
         else if(f==Catalog.B)ShowText(FrequencyB,Current(f));
@@ -195,6 +200,7 @@ public partial class MainWindow
         ModeButtons.IsEnabled=available&&(!txVisible||session is {IsDemo:true});
         PreviewGauges.Visibility=session is {IsDemo:true}?Visibility.Visible:Visibility.Collapsed;
         foreach(var filter in Catalog.Filters.Concat(Catalog.FilterExtra015))PaintQuick(filter);
+        PaintAtu092();
         ReadRx.IsEnabled=ReadMenus.IsEnabled=ExportProfile.IsEnabled=ImportProfile.IsEnabled=available;
         ApplyProfile.IsEnabled=available&&candidate is not null;
         PowerSlider.IsEnabled=available&&readings.ContainsKey(Power)&&readings.ContainsKey(Catalog.Mode)&&(!txVisible||session is {IsDemo:true});
@@ -206,7 +212,7 @@ public partial class MainWindow
             if(sliders.TryGetValue(pair.Key,out var slider))slider.IsEnabled=loaded;
         }
     }
-    private bool Confirm(string message)=>!closePending&&MessageBox.Show(this,message,"VFO Studio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes&&!closePending;
+    private bool Confirm(string message)=>!closePending&&MessageBox.Show(this,Translate092(message),"VFO Studio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes&&!closePending;
     private static Dictionary<string,int> Capture(CatSession link,Action<string> log)=>Catalog.Profile.ToDictionary(f=>f.Prefix,f=>link.Read(f,log));
     private static string Diff(Dictionary<string,int> old,SavedProfile data)=>string.Join(Environment.NewLine,Catalog.Profile.Where(f=>old[f.Prefix]!=data.Values[f.Prefix]).Select(f=>$"{f.Label} : {Format(f,old[f.Prefix])} → {Format(f,data.Values[f.Prefix])}"));
     private async void Export_Click(object s,RoutedEventArgs e)=>await Work(async (link,log)=>{
@@ -225,12 +231,12 @@ public partial class MainWindow
         if(data is null||data.Version!=1||data.Model!=Catalog.Spec.Id||data.Demo!=link.IsDemo||data.Values is null||data.Values.Count!=Catalog.Profile.Count()||Catalog.Profile.Any(f=>!data.Values.TryGetValue(f.Prefix,out int v)||!f.Valid(v)))
             throw new InvalidDataException("Profil invalide ou incompatible. Les profils de démo ne s’appliquent pas au poste.");
         string diff=Diff(await Task.Run(()=>Capture(link,log)),data);
-        Preview.Text=diff.Length==0?"Aucune différence.":diff;candidate=data;Feedback.Text="Comparaison prête. Rien n’a été écrit.";
+        Preview.Text=diff.Length==0?Tr("Aucune différence."):Translate092(diff);candidate=data;Feedback.Text="Comparaison prête. Rien n’a été écrit.";
     });
     private async void ApplyProfile_Click(object s,RoutedEventArgs e)=>await Work(async (link,log)=>{
         if(candidate is not {} data||data.Demo!=link.IsDemo)return;
         var before=await Task.Run(()=>Capture(link,log));string diff=Diff(before,data);
-        Preview.Text=diff.Length==0?"Aucune différence.":diff;
+        Preview.Text=diff.Length==0?Tr("Aucune différence."):Translate092(diff);
         if(diff.Length==0||!Confirm(diff+"\n\nAppliquer ? Les changements déjà effectués restent en cas d’arrêt."))return;
         int confirmed=0;
         try
@@ -245,7 +251,7 @@ public partial class MainWindow
                 ClearReading(f);Put(f,await Task.Run(()=>link.Write(f,wanted,log)));confirmed++;
             }
             var final=await Task.Run(()=>Capture(link,log));foreach(var f in Catalog.Profile)Put(f,final[f.Prefix]);
-            string remaining=Diff(final,data);Preview.Text=remaining.Length==0?"Aucune différence.":remaining;
+            string remaining=Diff(final,data);Preview.Text=remaining.Length==0?Tr("Aucune différence."):Translate092(remaining);
             if(remaining.Length!=0)throw new InvalidDataException("Des réglages dépendants ont changé. Voir les différences restantes.");
             Feedback.Text=$"Profil appliqué et relu ({confirmed} modification(s)).";
         }

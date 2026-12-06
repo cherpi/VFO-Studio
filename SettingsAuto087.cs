@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Controls;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     private CatSession? settingsLoadedFor087;

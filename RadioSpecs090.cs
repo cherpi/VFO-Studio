@@ -1,9 +1,9 @@
 using System.IO;
 using System.Text.Json;
-namespace FT891Control;
+namespace VFOStudio;
 
 // Tout ce qui change d'un poste Yaesu à l'autre. Sources : manuels CAT FT-891 (1909-C),
-// FT-991A (1711-D) et FTDX3000 (2006-D). Voir CAT-MODELES-v0.9.0.md pour le tableau comparatif.
+// FT-991A (1711-D) et FTDX3000 (2006-D). Voir CAT-MODELES-v0.9.2.md pour le tableau comparatif.
 internal sealed class RadioSpec
 {
     public string Id { get; init; } = "";
@@ -19,6 +19,10 @@ internal sealed class RadioSpec
     public Field[] Filters { get; init; } = Array.Empty<Field>();
     public Field[] FilterExtra { get; init; } = Array.Empty<Field>();
     public Field[] FaderExtra { get; init; } = Array.Empty<Field>();
+    // v0.9.2 : tuner d'antenne interne (FT-991A, FTDX3000) et sélection d'antenne (FTDX3000). null = poste sans cette commande.
+    // Ces deux champs figurent aussi dans FilterExtra : ils sont ainsi lus à chaque scrutation et admis en écriture.
+    public Field? Atu { get; init; }
+    public Field? Antenna { get; init; }
     public Field[] Menus { get; init; } = Array.Empty<Field>();   // menus EX : FT-891 uniquement dans cette version
     public (string Name,int DemoHz,string? Code)[] Bands { get; init; } = Array.Empty<(string Name,int DemoHz,string? Code)>();
     // Formats composites (voir CatSession) : seul le FT-891 ajoute un chiffre P2 (0/1) dans IS et SH.
@@ -58,6 +62,14 @@ internal static class RadioSpecs090
     // Largeur SH : tables communes FT-891 / FT-991A (manuels p.17 / p.17).
     private static readonly int[] SsbWide21 = [1800,1950,2100,2200,2300,2400,2500,2600,2700,2800,2900,3000,3200];
     private static readonly int[] CwWide17  = [500,800,1200,1400,1700,2000,2400,3000];
+
+    // ---- Tuner d'antenne interne : FT-991A et FTDX3000 (manuels CAT FT-991A 1711-D, FTDX3000 2006-D) -----------
+    //   AC P1 P2 P3;  P1 = 0 fixe, P2 = 0 fixe, P3 = 0 tuner OFF / 1 tuner ON / 2 lancer l'accord.
+    //   Écriture « AC00x; » ; lecture « AC; » → réponse « AC00x; » (d'où le préfixe « AC00 » et la lecture personnalisée).
+    private static readonly Field AtuField=new("AC00","Tuner d’antenne interne (ATU)",1,0,2,0,Key:"ATU",ReadCommand:"AC;");
+    // ---- Sélection d'antenne : FTDX3000 seulement ----------------------------------------------------------------
+    //   AN P1 P2;  P1 = 0 fixe, P2 = 1-3 (ANT 1 à ANT 3) ; lecture « AN0; » → réponse « AN0 P3 P4; » (P3 = antenne, P4 = 0 fixe).
+    private static readonly Field AntennaField=new("AN0","Antenne (ANT 1 à 3)",1,1,3,1,Key:"ANT");
 
     // ================================ FT-891 ================================================================
     private static readonly Field Ft891Nb0 = new("NB0","Noise blanker (0 / 1)",1,0,1,0);
@@ -131,7 +143,8 @@ internal static class RadioSpecs090
             new("EX050","CW low cut",2,0,19,0,Key:"LCUT.CW"),   new("EX052","CW high cut",2,0,67,0,Key:"HCUT.CW"),
             new("EX066","DATA low cut",2,0,19,0,Key:"LCUT.DATA"),new("EX068","DATA high cut",2,0,67,0,Key:"HCUT.DATA"),
             new("EX092","RTTY low cut",2,0,19,0,Key:"LCUT.RTTY"),new("EX094","RTTY high cut",2,0,67,0,Key:"HCUT.RTTY"),
-            new("EX102","SSB low cut",2,0,19,0,Key:"LCUT.SSB"), new("EX104","SSB high cut",2,0,67,0,Key:"HCUT.SSB")
+            new("EX102","SSB low cut",2,0,19,0,Key:"LCUT.SSB"), new("EX104","SSB high cut",2,0,67,0,Key:"HCUT.SSB"),
+            AtuField
         ],
         FaderExtra=
         [
@@ -149,6 +162,7 @@ internal static class RadioSpecs090
             ("20 m",14250000,"05"),("17 m",18130000,"06"),("15 m",21250000,"07"),("12 m",24950000,"08"),("10 m",28500000,"09"),
             ("6 m",50125000,"10"),("2 m",144300000,"15"),("70 cm",432100000,"16")
         ],
+        Atu=AtuField,
         ShiftSelector=false, WidthSwitch=false,
         SsbWideHz=SsbWide21, CwWideHz=CwWide17, RttyNarrowDefault=6, RttyWideDefault=10,
         PowerMaxForHz=hz=>hz>=100_000_000?50:100,               // menus 139 / 140 : 5-50 W en 144 et 430 MHz
@@ -177,7 +191,8 @@ internal static class RadioSpecs090
             new("EX055","CW low cut",2,0,19,0,Key:"LCUT.CW"),   new("EX057","CW high cut",2,0,67,0,Key:"HCUT.CW"),
             new("EX071","DATA low cut",2,0,19,0,Key:"LCUT.DATA"),new("EX073","DATA high cut",2,0,67,0,Key:"HCUT.DATA"),
             new("EX089","RTTY low cut",2,0,19,0,Key:"LCUT.RTTY"),new("EX091","RTTY high cut",2,0,67,0,Key:"HCUT.RTTY"),
-            new("EX099","SSB low cut",2,0,19,0,Key:"LCUT.SSB"), new("EX101","SSB high cut",2,0,67,0,Key:"HCUT.SSB")
+            new("EX099","SSB low cut",2,0,19,0,Key:"LCUT.SSB"), new("EX101","SSB high cut",2,0,67,0,Key:"HCUT.SSB"),
+            AtuField, AntennaField
         ],
         FaderExtra=
         [
@@ -194,6 +209,7 @@ internal static class RadioSpecs090
             ("160 m",1830000,"00"),("80 m",3700000,"01"),("60 m",5357000,null),("40 m",7100000,"03"),("30 m",10120000,"04"),
             ("20 m",14250000,"05"),("17 m",18130000,"06"),("15 m",21250000,"07"),("12 m",24950000,"08"),("10 m",28500000,"09"),("6 m",50125000,"10")
         ],
+        Atu=AtuField, Antenna=AntennaField,
         ShiftSelector=false, WidthSwitch=false,
         SsbWideHz=[1800,1950,2100,2200,2300,2400,2500,2600,2700,2800,2900,3000,3200,3400,3600,3800,4000],
         CwWideHz=[500,800,1200,1400,1700,2000,2400], RttyNarrowDefault=10, RttyWideDefault=16, ContourScale=100,
@@ -206,7 +222,7 @@ internal static class RadioSpecs090
     public static string NameFromIdCode(string idCode)=>All.FirstOrDefault(s=>s.IdCode==idCode)?.Id ?? "modèle inconnu";
 
     // ---- Modèle choisi : lu au démarrage, enregistré quand l'utilisateur change de modèle (puis redémarrage) ----
-    private static string ModelFile()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FT891Control","model.json");
+    private static string ModelFile()=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VFO-Studio","model.json");
     public static RadioSpec LoadSelected()
     {
         try

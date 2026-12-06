@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Microsoft.Win32;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     private readonly Dictionary<int,Button> modeKeys=new();
@@ -21,7 +21,8 @@ public partial class MainWindow
     private bool txVisible, txStatusFailed;
     private void RefreshDialLanguage017()
     {
-        Dial.English=english071;
+        Dial.Translator=Translate092;                       // titres, VEILLE, légendes et info-bulles des jauges
+        Dial.DecimalPoint=languageCode092=="en";           // l'anglais écrit 1.5 ; les autres langues gardent la virgule
         foreach(var dial in new[]{rx,rf,swr,alc})dial.RefreshLanguage();
     }
     private void InitAnalogPanel()
@@ -126,25 +127,10 @@ public partial class MainWindow
 }
 internal sealed class Dial:FrameworkElement
 {
-    // Langue d'affichage (positionnée par MainWindow) : titre, "VEILLE", légendes et info-bulles suivent la langue choisie.
-    internal static bool English;
-    private static readonly (string Fr,string En)[] Phrases=
-    {
-        ("échelle indicative","indicative scale"),
-        ("estimation non étalonnée","uncalibrated estimate"),
-        ("table communautaire","community table"),
-        ("relatif, sans unité","relative, unitless"),
-        ("Sans RF détectée","No RF detected"),
-        ("État TX non lu","TX state not read"),
-        ("En attente de mesure","Waiting for measurement"),
-        ("Non lu","Not read")
-    };
-    internal static string Tr(string text)
-    {
-        if(!English)return text;
-        foreach(var (fr,en) in Phrases)text=text.Replace(fr,en,StringComparison.Ordinal);
-        return text;
-    }
+    // Langue d'affichage (positionnée par MainWindow) : titre, légendes et info-bulles suivent la langue choisie.
+    internal static Func<string,string> Translator=text=>text;
+    internal static bool DecimalPoint;
+    internal static string Tr(string text)=>Translator(text);
     private string? rawHint;
     public void RefreshLanguage(){ToolTip=rawHint is null?null:Tr(rawHint);InvalidateVisual();}
     private readonly string title;
@@ -175,7 +161,7 @@ internal sealed class Dial:FrameworkElement
         bool receive=title.StartsWith("S-mètre",StringComparison.Ordinal);
         bool power=title.StartsWith("Puissance",StringComparison.Ordinal);
         bool isAlc=title.StartsWith("ALC",StringComparison.Ordinal);
-        string name=receive?"SIGNAL RX":power?(English?"RF POWER (W)":"PUISSANCE RF (W)"):isAlc?"ALC":(English?"SWR":"SWR / ROS");
+        string name=receive?"SIGNAL RX":power?Tr("PUISSANCE RF (W)"):isAlc?"ALC":Tr("SWR / ROS");
         var silver=new SolidColorBrush(Color.FromRgb(197,208,218));
         var cyan=new SolidColorBrush(Color.FromRgb(115,228,250));
         var green=new SolidColorBrush(Color.FromRgb(64,241,97));
@@ -199,7 +185,7 @@ internal sealed class Dial:FrameworkElement
         foreach(var (x,mark) in marks)
         {
             var p=At063(x);dc.DrawLine(new Pen(silver,1),new Point(p.X,p.Y-8),new Point(p.X,p.Y+10));
-            Write(English?mark.Replace(',','.'):mark,p.X,p.Y-29,14,silver,FontWeights.SemiBold);
+            Write(DecimalPoint?mark.Replace(',','.'):mark,p.X,p.Y-29,14,silver,FontWeights.SemiBold);
         }
         dc.DrawLine(new Pen(Brushes.DarkSlateGray,.75),new Point(53,139),new Point(315,139));
         if(needle.HasValue||!receive)
@@ -207,7 +193,7 @@ internal sealed class Dial:FrameworkElement
             double t=Math.Clamp(needle??0,0,1);Point tip=At063(t);
             dc.DrawLine(new Pen(redInk,3.8){StartLineCap=PenLineCap.Round},new Point(tip.X+22-44*t,138),new Point(tip.X,tip.Y-3));
         }
-        string standby=English?"STANDBY":"VEILLE";
+        string standby=Tr("VEILLE");
         string display=caption.StartsWith("En veille",StringComparison.Ordinal)?(power?"— W  •  "+standby:isAlc?standby:"—  •  "+standby):Tr(caption);
         Write(display,182,receive?127:147,receive?37:16,receive?cyan:silver,FontWeights.SemiBold);
         dc.Pop();dc.Pop();

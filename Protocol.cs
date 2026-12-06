@@ -1,15 +1,17 @@
 using System.Globalization;
 using System.IO;
-namespace FT891Control;
+namespace VFOStudio;
 
 // Une commande CAT à largeur fixe : Prefix + valeur sur Width chiffres + ';'.
 //   Key      : identifiant logique (indépendant du modèle) quand le préfixe CAT diffère d'un modèle à l'autre.
 //   OnValue  : valeur comptée comme « actif » quand elle n'est pas simplement > 0 (ex. FTDX3000 : CONTOUR = 1, APF = 2).
 //   States   : noms des états séparés par « | » pour les commandes à plus de deux valeurs (préampli, atténuateur…).
-internal sealed record Field(string Prefix,string Label,int Width,int Min,int Max,int Demo,int Step=1,string? Codes=null,string? Key=null,int OnValue=-1,string? States=null)
+//   ReadCommand : trame de lecture si elle n'est pas « Prefix; » (v0.9.2 : tuner interne AC).
+internal sealed record Field(string Prefix,string Label,int Width,int Min,int Max,int Demo,int Step=1,string? Codes=null,string? Key=null,int OnValue=-1,string? States=null,string? ReadCommand=null)
 {
     public string K => Key ?? Prefix;
-    public string Query => Prefix + ";";
+    // ReadCommand : trame de lecture quand elle diffère de « Prefix; » (ATU : écriture « AC00x; », lecture « AC; »).
+    public string Query => ReadCommand ?? Prefix + ";";
     public bool IsOn(int v) => OnValue>=0 ? v==OnValue : v>0;
     public string[] StateNames => States is null ? Array.Empty<string>() : States.Split('|');
     public bool Valid(int v) => Codes is null ? v>=Min && v<=Max && (v-Min)%Step==0 : v>=0 && v<=15 && Codes.Contains(v.ToString("X",CultureInfo.InvariantCulture),StringComparison.Ordinal);

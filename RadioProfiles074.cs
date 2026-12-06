@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 // One protocol profile per radio model. Never assume that CAT opcodes are interchangeable.
 internal interface IRadioProfile074

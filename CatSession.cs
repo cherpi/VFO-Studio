@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.Ports;
 using System.Text;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 // Couche CAT : seules les commandes du catalogue sont admises.
 internal sealed class CatSession : IDisposable
@@ -36,12 +36,13 @@ internal sealed class CatSession : IDisposable
 
     public void TurnDemoDial() { if (IsDemo && state[Catalog.A]<Catalog.A.Max-1000) state[Catalog.A]+=1000; }
     public int ReadFrequency(Action<string> log) => Read(Catalog.A,log);
-    // Formats composites. Ils dépendent du modèle (voir CAT-MODELES-v0.9.0.md) :
+    // Formats composites. Ils dépendent du modèle (voir CAT-MODELES-v0.9.2.md) :
     //   IS  FT-891 : IS0 P2 ±xxxx;  (P2 = 0 OFF / 1 ON)      FT-991A, FTDX3000 : IS0±xxxx;  (pas de P2)
     //   SH  FT-891 : SH0 P2 nn;     (P2 = 0 OFF / 1 ON)      FT-991A, FTDX3000 : SH0nn;     (pas de P2)
+    //   AN  FTDX3000 : écriture AN0 n; (n = 1-3), réponse AN0 P3 P4; (P3 = antenne, P4 = 0 fixe)
     // « SH0F » = interrupteur ON/OFF de la largeur DSP : FT-891 uniquement ; le code de largeur nn est conservé tel que lu.
     private int shCode013=-1;
-    private static bool Composite(Field f) => f.Prefix is "IS0" or "SH0" or "SH0F";
+    private static bool Composite(Field f) => f.Prefix is "IS0" or "SH0" or "SH0F" or "AN0";
     private static string WirePrefix(Field f) => f.Prefix=="SH0F" ? "SH0" : f.Prefix;
     private static string FaderQuery(Field f) => f.Prefix switch { "IS0" => "IS0;", "SH0" or "SH0F" => "SH0;", _ => f.Query };
     private string FaderSet(Field f,int v)
@@ -77,6 +78,12 @@ internal sealed class CatSession : IDisposable
             if(frame.Length!=at+6 || frame[at] is not ('+' or '-') || (selector && frame[3] is not ('0' or '1')) ||
                 !int.TryParse(frame.AsSpan(at+1,4),NumberStyles.None,CultureInfo.InvariantCulture,out v))throw new InvalidDataException(frame);
             v=(frame[at]=='-'?-1:1)*v;
+        }
+        else if(f.Prefix=="AN0")
+        {
+            // Réponse « AN0 P3 P4; » (6 caractères) : P3 = antenne 1-3, P4 = 0 fixe (accepté tel quel s'il est un chiffre).
+            if(frame.Length!=6 || !char.IsAsciiDigit(frame[3]) || !char.IsAsciiDigit(frame[4]))throw new InvalidDataException($"Réponse CAT invalide pour {f.Label}: {frame}");
+            v=frame[3]-'0';
         }
         else if(f.Prefix=="SH0")
         {
@@ -130,6 +137,35 @@ internal sealed class CatSession : IDisposable
         if (answer=="?;") { log($"{field.Label} : indisponible dans l'état actuel du poste (réponse ?;)."); return null; }
         try { return Composite(field)?FaderParse(field,answer):field.Parse(answer); }
         catch (InvalidDataException ex) { log(ex.Message); return null; }
+    }
+    // ---- Accord du tuner interne (v0.9.2) : AC002; ------------------------------------------------------------------
+    // Pas de Write() ici : après AC002 le poste émet une porteuse, puis revient à AC001 ; la règle « relu = demandé » ne s'applique pas.
+    // On attend la fin de l'émission (TX; revient à 0) avec un délai maximal. Les lectures de TX; pendant l'attente ne sont pas journalisées.
+    public enum TuneOutcome092 { Done, NoTransmission, Timeout }
+    public TuneOutcome092 StartTuning092(Field atu,Action<string> log,Func<bool> stop)
+    {
+        if (!profile.Commands.Contains(atu) || atu.Prefix!="AC00") throw new InvalidOperationException("Commande hors catalogue.");
+        if (Read(Catalog.Tx,log)!=0) throw new InvalidOperationException("Poste en émission : accord bloqué.");
+        string frame=atu.Frame(2);
+        log("PC > "+frame);
+        if (port is null) { state[atu]=1; log("Démo < "+atu.Frame(1)); return TuneOutcome092.Done; }
+        port.DiscardInBuffer(); port.Write(frame);
+        // Aucune réponse n'est prévue ; un « ?; » (accord impossible : tuner non sélectionné, mode refusé…) lève une exception dans Receive.
+        _=Receive(atu.Prefix,atu.Label,log,250);
+        const int maxMs=20000, noStartMs=2500;
+        var clock=Stopwatch.StartNew();
+        bool transmitted=false;
+        while (clock.ElapsedMilliseconds<maxMs && !stop())
+        {
+            Thread.Sleep(400);
+            int tx;
+            try { tx=Read(Catalog.Tx,_=>{}); }
+            catch (Exception) { continue; }
+            if (tx!=0) transmitted=true;
+            else if (transmitted) return TuneOutcome092.Done;
+            else if (clock.ElapsedMilliseconds>noStartMs) return TuneOutcome092.NoTransmission;
+        }
+        return TuneOutcome092.Timeout;
     }
     public int Write(Field field,int wanted,Action<string> log)
     {

@@ -1,7 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class App : Application
 {
     public App()
@@ -14,7 +14,7 @@ public partial class App : Application
     {
         try
         {
-            string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FT891Control");
+            string folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"VFO-Studio");
             Directory.CreateDirectory(folder);
             File.AppendAllText(Path.Combine(folder,"errors.log"),$"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}{Environment.NewLine}{Environment.NewLine}");
         }
@@ -23,7 +23,7 @@ public partial class App : Application
     private void OnUiException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         Record(e.Exception.ToString());
-        MessageBox.Show("Une erreur a été enregistrée dans %LOCALAPPDATA%/FT891Control/errors.log.\n\n" + e.Exception.Message,
+        MessageBox.Show("Une erreur a été enregistrée dans %LOCALAPPDATA%/VFO-Studio/errors.log.\n\n" + e.Exception.Message,
             "FT-891 Control · Diagnostic",MessageBoxButton.OK,MessageBoxImage.Error);
         // Do not swallow unknown exceptions. Preserve stack trace and normal Windows reporting.
     }

@@ -1,5 +1,5 @@
 VFO Studio v0.8.3 - HB9VIV
 Menu 05 : écriture des valeurs CAT brutes permise avec confirmation et relecture, y compris CAT RATE, CAT TOT, CAT RTS. Une modification de CAT RATE/RTS peut interrompre la liaison avant confirmation. Ne pas considérer l'écriture comme vérifiée si la lecture échoue ; reconnecter avec les paramètres corrects.
 Bouton d'information à droite des commandes Appliquer, survol pour lire les valeurs connues. Les plages documentées sont affichées pour 05-03, 05-04, 05-06, 05-07, 05-08, et les paramètres 01-02. Pour les autres menus, les limites CAT ne sont pas validées ; les informations ne sont pas inventées. Groupes 17 et 18 protégés.
-Projet complet. Ouvrir FT891Control.csproj, Ctrl+F5. XAML validé comme XML ; compilation Windows et essai radio non réalisés.
+Projet complet. Ouvrir VFO-Studio.csproj, Ctrl+F5. XAML validé comme XML ; compilation Windows et essai radio non réalisés.
 Sources : manuel Yaesu FT-891, mode menu (05-03 à 05-10) et manuel CAT.

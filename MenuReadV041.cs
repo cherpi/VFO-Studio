@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {
@@ -31,9 +31,10 @@ public partial class MainWindow
             {
                 var input=new TextBox{Width=70,Margin=new Thickness(0,0,8,0),
                     VerticalContentAlignment=VerticalAlignment.Center,
-                    ToolTip="Valeur CAT brute : conserver le nombre de chiffres et les zéros initiaux."};
-                var apply=new Button{Content="Appliquer",IsEnabled=false,
-                    ToolTip="Appliquer et relire la valeur sur le poste"};
+                    };
+                SetTip092(input,"Valeur CAT brute : conserver le nombre de chiffres et les zéros initiaux.");
+                var apply=new Button{Content="Appliquer",IsEnabled=false};
+                SetTip092(apply,"Appliquer et relire la valeur sur le poste");
                 input.TextChanged+=(_,_)=>apply.IsEnabled=CanEditRaw081(key,input.Text);
                 apply.Click+=async(_,_)=>await ApplyRawMenu081(key,input.Text);
                 row.Children.Add(input);row.Children.Add(apply);row.Children.Add(InfoButton083(Help083(key,$"{id} {item}")));
@@ -87,11 +88,11 @@ public partial class MainWindow
                 {
                     string raw=await Task.Run(()=>link.ReadMenu(id,log));
                     cell.Text=string.IsNullOrWhiteSpace(raw)?"(vide)":raw;
-                    cell.ToolTip="Réponse CAT brute : "+raw;ok++;
+                    SetTip092(cell,"Réponse CAT brute : {0}",raw);ok++;
                     if(rawEditors081.TryGetValue(id,out var editor))
                     {editor.Input.Text=raw;editor.Apply.IsEnabled=false;}
                 }
-                catch(Exception ex){cell.Text="Non lu";cell.ToolTip=ex.Message;log(ex.Message);failed++;}
+                catch(Exception ex){cell.Text="Non lu";cell.ToolTip=Translate092(ex.Message);log(ex.Message);failed++;}
             }
             string summary=$"{ok} valeur(s) lue(s), {failed} non lue(s), sur {ids.Length} prévues.";
             MenuProgress.Text=(stopMenu?"Lecture arrêtée. ":link.IsDemo?"Démo : seuls AGC et affichage sont simulés. ":"")+summary;

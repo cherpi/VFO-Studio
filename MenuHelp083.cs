@@ -5,7 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     private static readonly Dictionary<string,string> MenuHelpTexts083=new(StringComparer.Ordinal)

@@ -1,5 +1,5 @@
 VFO Studio v0.8.0 | HB9VIV
-Base : v0.7.4. Extraire dans un nouveau dossier, ouvrir FT891Control.csproj et lancer Ctrl+F5.
+Base : v0.7.4. Extraire dans un nouveau dossier, ouvrir VFO-Studio.csproj et lancer Ctrl+F5.
 
 LCD : S-mètre à segments, PO estimée, CONTOUR / NOTCH / WIDTH / SHIFT, mode, CLAR et voyants. Les quatre cadrans d’origine et les autres commandes restent à leur place. Les trois boutons de copie/échange sont sous le LCD.
 

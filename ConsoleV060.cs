@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace FT891Control;
+namespace VFOStudio;
 
 public partial class MainWindow
 {

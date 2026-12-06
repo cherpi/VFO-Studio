@@ -8,7 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
-namespace FT891Control;
+namespace VFOStudio;
 public partial class MainWindow
 {
     internal static readonly string[] LcdQueries080=["CO00","CO01","BP01","SH0","IS0","GT0","IF","RA0","PR0","ML0","KR","BI","AC","RI0","PR1","RI3","RI4"];

@@ -1,1 +1,1 @@
-VFO Studio v0.8.5 : infobulle de l’icone info placee a droite avec decalage de 76 pixels WPF (~2 cm a echelle 100 %), curseur fleche normal au lieu du point d’interrogation. Aucun changement CAT. Extraire, ouvrir FT891Control.csproj, Ctrl+F5. XAML valide ; compilation Windows non testee.
+VFO Studio v0.8.5 : infobulle de l’icone info placee a droite avec decalage de 76 pixels WPF (~2 cm a echelle 100 %), curseur fleche normal au lieu du point d’interrogation. Aucun changement CAT. Extraire, ouvrir VFO-Studio.csproj, Ctrl+F5. XAML valide ; compilation Windows non testee.
