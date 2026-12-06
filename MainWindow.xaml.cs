@@ -20,7 +20,14 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Catalog.Use(RadioSpecs090.LoadSelected());   // modèle de radio : fixé au démarrage, avant la construction de l'interface
         InitializeComponent();
+        // Version unique : lue depuis le projet (FT891Control.csproj <Version>) pour le titre ET le bandeau.
+        var asmVersion=typeof(MainWindow).Assembly.GetName().Version;
+        string versionText=asmVersion is null?"?":$"{asmVersion.Major}.{asmVersion.Minor}.{asmVersion.Build}";
+        Title=$"VFO Studio | HB9VIV | v{versionText} | {Catalog.Spec.Id}";
+        VersionText016.Text=$"  |  RADIO CONTROL CONSOLE  ·  HB9VIV  ·  V{versionText}";
+        InitFeedbackLanguage017();
         InitRadioModel074();
         Rates.ItemsSource = new[] { 4800, 9600, 19200, 38400 };
         Rates.SelectedIndex = 0;
@@ -29,6 +36,12 @@ public partial class MainWindow : Window
             if (AutoRead.IsChecked == true && !autoPaused) await ReadAsync(background: true);
         };
         InitFeatures();
+        if(!Catalog.Spec.HasMenus)
+        {
+            // Les menus EX (onglet Paramètres) ont une autre numérotation sur FT-991A / FTDX3000 : non portés dans cette version.
+            SettingsTab087.IsEnabled=false;
+            SettingsTab087.ToolTip="Menus EX : disponibles pour le FT-891 uniquement dans cette version. / EX menus: FT-891 only in this version.";
+        }
         MainTabs.SelectionChanged += (_, e) =>
         {
             if(!ReferenceEquals(e.Source,MainTabs))return;
@@ -52,7 +65,7 @@ public partial class MainWindow : Window
             if (selected is not null && names.Contains(selected)) Ports.SelectedItem = selected;
             else Ports.SelectedIndex = -1; // Ne pas deviner quel port est le port Enhanced.
             if (names.Length == 0) Feedback.Text = "Aucun port COM détecté. Tu peux essayer le mode démo.";
-            else Feedback.Text = "Choisis le port Enhanced du FT-891 ou lance le mode démo.";
+            else Feedback.Text = "Choisis le port Enhanced du poste ou lance le mode démo.";
         }
         catch (Exception ex) { Feedback.Text = "Impossible de lister les ports : " + ex.Message; }
     }
@@ -90,6 +103,7 @@ public partial class MainWindow : Window
         }
         finally { FinishOperation(); }
         if(session is null||closePending)return;
+        if(!await VerifyRadioId090(profile))return;     // refuse d'envoyer les commandes d'un modèle à un autre poste
         autoPaused=false;
         await ReadAsync();
         if(closePending||session is null||busy)return;
@@ -108,10 +122,31 @@ public partial class MainWindow : Window
         timer.Start();
     }
 
+    // Contrôle d'identité (ID;) : ID0650 = FT-891, ID0670 = FT-991A, ID0462 = FTDX3000.
+    // Une réponse absente ou illisible n'empêche pas la connexion ; une identité DIFFÉRENTE l'interrompt.
+    private async Task<bool> VerifyRadioId090(IRadioProfile074 profile)
+    {
+        if(session is not { } link)return false;
+        busy=true;UpdateControls();
+        string? id=null;var lines=new List<string>();
+        try{id=await Task.Run(()=>link.ReadIdentification090(lines.Add));}
+        catch(Exception ex){lines.Add("Identification non lue : "+ex.Message);}
+        finally{AppendBatch(lines);FinishOperation();}
+        if(closePending||session is null)return false;
+        if(id is null||id==profile.IdCode)return true;
+        string detected=RadioSpecs090.NameFromIdCode(id);
+        Append($"Identité reçue : ID{id} ({detected}) ; attendue : ID{profile.IdCode} ({profile.ModelId}).");
+        await DisconnectAsync();
+        if(closePending)return false;
+        SetStatus("MODÈLE INCORRECT","#F6CB82");
+        OpenConnection064($"Le poste répond ID{id} ({detected}) mais le modèle choisi est {profile.ModelId}. Choisis le bon modèle dans la liste.");
+        return false;
+    }
+
     private async void Demo_Click(object sender, RoutedEventArgs e)
     {
         if (busy || session is not null) return;
-        session = CatSession.Simulation();
+        session = CatSession.Simulation(SelectedRadioProfile074);
         autoPaused = false;
         Append("Mode démo : aucun port ouvert, aucune donnée envoyée au poste.");
         UpdateControls();

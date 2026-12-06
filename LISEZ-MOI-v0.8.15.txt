@@ -1,0 +1,14 @@
+VFO Studio v0.8.15 - VERSION DE TEST, projet complet
+
+UI : panneau Options et lectures manuelles masque (controles internes conserves pour compatibilite).
+Panneau puissance d emission sous VU-metres masque, reglage RF PWR conserve dans la console de curseurs.
+Panneau Filtres etendu sur toute la largeur et renomme Filtres.
+Filtres existants conserves ; ajouts : attenuateur RA, preampli PA, Contour CO00, CW APF CO20, largeur DSP SH00, et 10 reglages EX de coupe-bas/haut par mode.
+Les EX conservent en memoire de session leur derniere valeur non nulle ; 00 desactive, reactivation a 01 par defaut si valeur precedente inconnue.
+Traductions francais/anglais pour les nouveaux boutons, rafraichies lors du changement de langue.
+Version mise a jour dans la barre de titre.
+
+ATTENTION : cette version n'a pas ete compilee dans Visual Studio ni testee sur FT-891 reel.
+Les formats composites CO, SH et les valeurs EX devront etre valides sur le poste avant utilisation reguliere.
+Les controles CAT restent des commandes reelles, non decoratives.
+Ne pas remplacer main avant validation.

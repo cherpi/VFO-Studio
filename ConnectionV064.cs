@@ -31,13 +31,16 @@ public partial class MainWindow
         string modelId=saved.Model ?? "FT-891"; // Legacy settings migrate to FT-891.
         try { _=RadioProfiles074.Get(modelId); }
         catch(Exception ex){OpenConnection064(ex.Message);return;}
-        foreach(var entry in RadioModel074.Items.OfType<System.Windows.Controls.ComboBoxItem>())
-            if(string.Equals(entry.Tag as string,modelId,StringComparison.OrdinalIgnoreCase))
-            {RadioModel074.SelectedItem=entry;break;}
+        if(!string.Equals(modelId,Catalog.Spec.Id,StringComparison.OrdinalIgnoreCase))
+        {
+            // Réglages enregistrés pour un autre poste : pas de connexion automatique avec les mauvaises commandes.
+            OpenConnection064($"Les réglages enregistrés sont pour le {modelId}, le modèle actif est {Catalog.Spec.Id}. Choisis le port et connecte-toi.");
+            return;
+        }
         Rates.SelectedItem=saved.Baud;
         UseRts.IsChecked=saved.Rts;
         string? port=Ports.Items.OfType<string>().FirstOrDefault(p=>String.Equals(p,saved.Port,StringComparison.OrdinalIgnoreCase));
-        if(port is null){OpenConnection064($"Le port {saved.Port} est introuvable. Actualise la liste ou choisis le nouveau port du FT-891.");return;}
+        if(port is null){OpenConnection064($"Le port {saved.Port} est introuvable. Actualise la liste ou choisis le nouveau port du poste.");return;}
         Ports.SelectedItem=port;
         await ConnectUsb064();
     }

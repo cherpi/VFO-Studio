@@ -1,9 +1,139 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="FT891Control.MainWindow" Title="VFO Studio | HB9VIV | v0.8.10" Width="1536" Height="1030" MinWidth="900" MinHeight="630" WindowStartupLocation="CenterScreen" Background="#191D20" Foreground="#E9F3FE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="FT891Control.MainWindow" Title="VFO Studio | HB9VIV | v0.9.0" Width="1536" Height="1030" MinWidth="900" MinHeight="630" WindowStartupLocation="CenterScreen" Background="#191D20" Foreground="#E9F3FE" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" SnapsToDevicePixels="True">
   <Window.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="Face063.xaml" />
       </ResourceDictionary.MergedDictionaries>
+      <!-- v0.9.0: console faders, studio-grade look (rail LED, metal cap, double scale). -->
+      <Style x:Key="FaderFill0814" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RepeatButton">
+              <Grid Background="Transparent">
+                <Border x:Name="Glow" Width="10" Margin="0,0,0,6" HorizontalAlignment="Center" CornerRadius="5" Opacity="0.28" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Slider}}}" />
+                <Border x:Name="Bar" Width="4" Margin="0,0,0,7" HorizontalAlignment="Center" CornerRadius="2" Background="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Slider}}}" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Bar" Property="Background" Value="#3B4752" />
+                  <Setter TargetName="Glow" Property="Opacity" Value="0" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="FaderEmpty0814" TargetType="RepeatButton">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent" /></ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="FaderCap0814" TargetType="Thumb">
+        <Setter Property="Cursor" Value="SizeNS" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Thumb">
+              <Grid Width="42" Height="26" SnapsToDevicePixels="True">
+                <Border CornerRadius="5" Background="#99000000" Margin="1,3,-1,-2" />
+                <Border x:Name="Cap" CornerRadius="4" BorderThickness="1">
+                  <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                      <GradientStop Color="#D5DEE6" Offset="0" /><GradientStop Color="#56626E" Offset="0.5" /><GradientStop Color="#171B20" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.BorderBrush>
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                      <GradientStop Color="#59626D" Offset="0" /><GradientStop Color="#2B3239" Offset="0.46" /><GradientStop Color="#14181C" Offset="0.5" /><GradientStop Color="#242A31" Offset="1" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <Grid>
+                    <Border Height="8" VerticalAlignment="Top" CornerRadius="3,3,0,0" Margin="1,1,1,0">
+                      <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                          <GradientStop Color="#40FFFFFF" Offset="0" /><GradientStop Color="#00FFFFFF" Offset="1" />
+                        </LinearGradientBrush>
+                      </Border.Background>
+                    </Border>
+                    <StackPanel VerticalAlignment="Top" Margin="5,4,5,0">
+                      <Rectangle Height="1" Fill="#080A0D" /><Rectangle Height="1" Fill="#4A545F" Margin="0,0,0,2" /><Rectangle Height="1" Fill="#080A0D" /><Rectangle Height="1" Fill="#4A545F" />
+                    </StackPanel>
+                    <Rectangle x:Name="Indicator" Height="3" Margin="3,0" VerticalAlignment="Center" RadiusX="1.5" RadiusY="1.5" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Slider}}}" />
+                    <StackPanel VerticalAlignment="Bottom" Margin="5,0,5,4">
+                      <Rectangle Height="1" Fill="#080A0D" /><Rectangle Height="1" Fill="#4A545F" Margin="0,0,0,2" /><Rectangle Height="1" Fill="#080A0D" /><Rectangle Height="1" Fill="#4A545F" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Cap" Property="BorderBrush" Value="#E9F2F9" /></Trigger>
+                <Trigger Property="IsDragging" Value="True"><Setter TargetName="Cap" Property="Background" Value="#3C4651" /><Setter TargetName="Indicator" Property="Fill" Value="White" /></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Indicator" Property="Fill" Value="#4B5661" /></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="ConsoleFader0814" TargetType="Slider">
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Slider">
+              <Grid Background="Transparent" SnapsToDevicePixels="True">
+          <Grid HorizontalAlignment="Left" Width="11" Margin="0,13,0,13" SnapsToDevicePixels="True" IsHitTestVisible="False">
+            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Rectangle Grid.Row="0" Height="1" Width="10" VerticalAlignment="Top" HorizontalAlignment="Right" Fill="#B4D7EA"/>
+            <Rectangle Grid.Row="0" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="1" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="2" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="3" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="4" Height="1" Width="10" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#B4D7EA"/>
+            <Rectangle Grid.Row="5" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="6" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="7" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="8" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="9" Height="1" Width="10" VerticalAlignment="Bottom" HorizontalAlignment="Right" Fill="#B4D7EA"/>
+          </Grid>
+          <Grid HorizontalAlignment="Right" Width="11" Margin="0,13,0,13" SnapsToDevicePixels="True" IsHitTestVisible="False">
+            <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Rectangle Grid.Row="0" Height="1" Width="10" VerticalAlignment="Top" HorizontalAlignment="Left" Fill="#B4D7EA"/>
+            <Rectangle Grid.Row="0" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="1" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="2" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="3" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="4" Height="1" Width="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#B4D7EA"/>
+            <Rectangle Grid.Row="5" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="6" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="7" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="8" Height="1" Width="5" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#5F7E92"/>
+            <Rectangle Grid.Row="9" Height="1" Width="10" VerticalAlignment="Bottom" HorizontalAlignment="Left" Fill="#B4D7EA"/>
+          </Grid>
+                <Border Width="12" Margin="0,6,0,6" HorizontalAlignment="Center" CornerRadius="6" BorderThickness="1" IsHitTestVisible="False">
+                  <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#4A6074" Offset="0" /><GradientStop Color="#1C2833" Offset="1" /></LinearGradientBrush>
+                  </Border.BorderBrush>
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#020406" Offset="0" /><GradientStop Color="#0E161D" Offset="0.5" /><GradientStop Color="#020406" Offset="1" /></LinearGradientBrush>
+                  </Border.Background>
+                </Border>
+                <Track x:Name="PART_Track" Orientation="Vertical" Width="42" HorizontalAlignment="Center" IsDirectionReversed="False" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{Binding Value, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                  <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource FaderFill0814}" Command="Slider.DecreaseLarge" /></Track.DecreaseRepeatButton>
+                  <Track.Thumb><Thumb Style="{StaticResource FaderCap0814}" /></Track.Thumb>
+                  <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource FaderEmpty0814}" Command="Slider.IncreaseLarge" /></Track.IncreaseRepeatButton>
+                </Track>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.7" /></Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
       <Style TargetType="Button">
         <Setter Property="Background" Value="#343A40" />
         <Setter Property="Foreground" Value="#F3F8FF" />
@@ -158,7 +288,7 @@
       </WrapPanel>
       <StackPanel Orientation="Horizontal">
         <TextBlock Text="VFO STUDIO" FontSize="25" FontWeight="Bold" Foreground="#E9EEF1" VerticalAlignment="Center" />
-        <TextBlock Text="  |  RADIO CONTROL CONSOLE  ·  HB9VIV  ·  V0.8.10" FontSize="11" Foreground="#A4ADB4" VerticalAlignment="Center" />
+        <TextBlock x:Name="VersionText016" Text="  |  RADIO CONTROL CONSOLE  ·  HB9VIV  ·  V0.9.0" FontSize="11" Foreground="#A4ADB4" VerticalAlignment="Center" />
       </StackPanel>
     </DockPanel>
     <Border Grid.Row="1" Style="{StaticResource Panel}" Margin="0,0,0,5" Padding="4,2" CornerRadius="4" BorderBrush="#41484D" Background="#282C30">
@@ -169,6 +299,8 @@
                 <TextBlock Text="Modèle Yaesu / Yaesu model" Foreground="#D9E5EB" />
                 <ComboBox x:Name="RadioModel074" Style="{StaticResource DarkCombo072}" Width="150" Height="30" SelectionChanged="RadioModel074_Changed">
                   <ComboBoxItem Content="FT-891" Tag="FT-891" />
+                  <ComboBoxItem Content="FT-991A" Tag="FT-991A" />
+                  <ComboBoxItem Content="FTDX3000" Tag="FTDX3000" />
                 </ComboBox>
               </StackPanel>
             <StackPanel Margin="0,0,8,2">
@@ -183,7 +315,7 @@
             <CheckBox x:Name="UseRts" Content="CAT RTS" Foreground="#E9F3FE" Margin="0,0,14,10" VerticalAlignment="Bottom" />
             <Button x:Name="Demo" Content="Connecter" VerticalAlignment="Bottom" Margin="0,0,0,5" Click="ConnectUsbClick064" Padding="8,4" Background="#295F80" />
           </WrapPanel>
-          <Expander Header="Options et lectures manuelles" Foreground="#CAD5DE">
+          <Expander Header="Options et lectures manuelles" Foreground="#CAD5DE" Visibility="Collapsed">
             <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto">
               <StackPanel Margin="4">
                 <CheckBox x:Name="AutoRead" Content="Suivi automatique" IsChecked="True" Foreground="#EDF6FF" Margin="0,6,0,6" HorizontalAlignment="Left" VerticalAlignment="Center" Style="{StaticResource Follow063}" />
@@ -205,7 +337,7 @@
     <TabControl x:Name="MainTabs" Grid.Row="3" Background="#171A1D" BorderBrush="#464C52" Padding="0" Margin="0">
       <TabItem Header="Pilotage" FontSize="12">
         <Viewbox Stretch="Uniform" HorizontalAlignment="Stretch" VerticalAlignment="Top">
-          <Canvas Width="1512" Height="1080" ClipToBounds="True" Background="#181B1D">
+          <Canvas Width="1512" Height="1096" ClipToBounds="True" Background="#181B1D">
             <Border Canvas.Left="0" Canvas.Top="0" Width="1512" Height="368" Style="{StaticResource Metal063}" />
             <Border Canvas.Left="32" Canvas.Top="26" Width="960" Height="149" CornerRadius="4" Background="#030506" BorderBrush="#51595D" BorderThickness="2" ClipToBounds="True">
               <Canvas>
@@ -317,22 +449,21 @@
             </StackPanel>
             <Border Canvas.Left="0" Canvas.Top="372" Width="1512" Height="199" Style="{StaticResource Metal063}" />
             <UniformGrid x:Name="AllDials" Columns="4" Rows="1" Canvas.Left="7" Canvas.Top="377" Width="1498" Height="188" />
-            <Border Canvas.Left="0" Canvas.Top="583" Width="751" Height="173" Style="{StaticResource Metal063}" />
-            <Border Canvas.Left="761" Canvas.Top="583" Width="751" Height="173" Style="{StaticResource Metal063}" />
-            <TextBlock Canvas.Left="57" Canvas.Top="600" Text="FILTRES RÉCEPTION" FontSize="18" FontWeight="Bold" />
-            <WrapPanel x:Name="QuickFilters" Margin="0" Canvas.Left="45" Canvas.Top="641" Width="652" Height="82" />
-            <TextBlock Canvas.Left="811" Canvas.Top="600" Text="PUISSANCE D’ÉMISSION" FontSize="18" FontWeight="Bold" />
-            <TextBlock x:Name="PowerValue" Text="—" FontSize="33" FontWeight="Bold" HorizontalAlignment="Right" Foreground="#7BE6F7" DockPanel.Dock="Right" Canvas.Left="938" Canvas.Top="603" Width="398" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
-            <Slider x:Name="PowerSlider" Minimum="5" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="50" ValueChanged="QueuePower051" Margin="0,5,0,2" Canvas.Left="811" Canvas.Top="665" Width="652" Height="32" Style="{StaticResource Power063}" />
-            <TextBlock Canvas.Left="811" Canvas.Top="701" Text="5 W" FontSize="17" />
-            <TextBlock Canvas.Right="49" Canvas.Top="701" Text="100 W" FontSize="17" />
-            <TextBlock Canvas.Left="1006" Canvas.Top="723" Text="Application automatique après 2 s" FontSize="16" Foreground="#B3BFCB" />
+            <Border Canvas.Left="0" Canvas.Top="583" Width="1512" Height="173" Style="{StaticResource Metal063}" />
+            
+            <TextBlock Canvas.Left="22" Canvas.Top="597" Text="Filtres" FontSize="18" FontWeight="Bold" />
+            <Grid x:Name="QuickFilters" Canvas.Left="14" Canvas.Top="630" Width="1484" Height="120" />
+            <TextBlock Visibility="Collapsed" Canvas.Left="811" Canvas.Top="600" Text="PUISSANCE D’ÉMISSION" FontSize="18" FontWeight="Bold" />
+            <TextBlock Visibility="Collapsed" x:Name="PowerValue" Text="—" FontSize="33" FontWeight="Bold" HorizontalAlignment="Right" Foreground="#7BE6F7" DockPanel.Dock="Right" Canvas.Left="938" Canvas.Top="603" Width="398" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Slider Visibility="Collapsed" x:Name="PowerSlider" Minimum="5" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="50" ValueChanged="QueuePower051" Margin="0,5,0,2" Canvas.Left="811" Canvas.Top="665" Width="652" Height="32" Style="{StaticResource Power063}" />
+            <TextBlock Visibility="Collapsed" Canvas.Left="811" Canvas.Top="701" Text="5 W" FontSize="17" />
+            <TextBlock Visibility="Collapsed" Canvas.Right="49" Canvas.Top="701" Text="100 W" FontSize="17" />
+            <TextBlock Visibility="Collapsed" Canvas.Left="1006" Canvas.Top="723" Text="Application automatique après 2 s" FontSize="16" Foreground="#B3BFCB" />
             <Border Canvas.Left="0" Canvas.Top="765" Width="1512" Height="229" Style="{StaticResource Metal063}" />
-            <TextBlock Canvas.Left="40" Canvas.Top="777" Text="CONSOLE DE RÉGLAGES / CONTROL FADERS" FontSize="16" FontWeight="Bold" Foreground="#8AD8F4" />
-            <UniformGrid x:Name="Faders089" Canvas.Left="25" Canvas.Top="806" Width="1460" Height="177" Rows="1" Columns="16" />
-            <Border Canvas.Left="0" Canvas.Top="765" Width="1512" Height="229" Style="{StaticResource Metal063}" />
-            <TextBlock Canvas.Left="40" Canvas.Top="777" Text="CONSOLE DE RÉGLAGES / CONTROL FADERS" FontSize="16" FontWeight="Bold" Foreground="#8AD8F4" />
-            <Border Canvas.Left="0" Canvas.Top="1000" Width="1512" Height="83" Style="{StaticResource Metal063}" />
+            <TextBlock Canvas.Left="40" Canvas.Top="777" Text="CONSOLE DE RÉGLAGES" FontSize="16" FontWeight="Bold" Foreground="#8AD8F4" />
+            <Grid x:Name="Faders089" Canvas.Left="14" Canvas.Top="800" Width="1484" Height="190" />
+
+            <Border Canvas.Left="0" Canvas.Top="1000" Width="1512" Height="90" Style="{StaticResource Metal063}" />
             <Expander Canvas.Left="23" Canvas.Top="1007" Width="1466" IsExpanded="True" Foreground="#E5ECF1" FontSize="18" FontWeight="Bold" Header="Journal CAT">
               <Border Background="#101416" BorderBrush="#343B40" BorderThickness="1" CornerRadius="3" Padding="11,3" Margin="17,3,0,0">
                 <TextBlock x:Name="LogPreview" Height="30" FontFamily="Consolas" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="#CBDEEF" Margin="0,4,0,0" />

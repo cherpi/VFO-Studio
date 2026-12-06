@@ -21,11 +21,13 @@ public partial class MainWindow
         Vfo.ItemsSource=new[]{"VFO A","VFO B"}; Vfo.SelectedIndex=0;
         StepSize.ItemsSource = new[] { "10 Hz", "100 Hz", "1 kHz", "5 kHz", "10 kHz" };
         StepSize.SelectedIndex = 1;
-        foreach (var (name,hz) in new (string,int)[]{("160 m",1830000),("80 m",3700000),("60 m",5357000),("40 m",7100000),("30 m",10120000),("20 m",14250000),("17 m",18130000),("15 m",21250000),("12 m",24950000),("10 m",28500000),("6 m",50125000)})
+        foreach (var (name,hz,code) in Catalog.Spec.Bands)
         {
-            var button=new Button{Content=name,Padding=new Thickness(8,6,8,6),Margin=new Thickness(0,0,5,4),ToolTip=name=="60 m" ? "Accord VFO A à 5,357 MHz (sans commande TX)" : "Sélection de la bande "+name};
+            string tip=code is null ? "Accord VFO A à "+(hz/1e6).ToString("0.000",CultureInfo.InvariantCulture).Replace('.',',')+" MHz (sans commande BS)" : "Sélection de la bande "+name;
+            var button=new Button{Content=name,Padding=new Thickness(8,6,8,6),Margin=new Thickness(0,0,5,4),ToolTip=tip};
             button.Click+=async (_,_)=>await SelectRadioBand053(name,hz); Bands.Children.Add(button);
         }
+        Bands.Columns=Math.Max(6,(Catalog.Spec.Bands.Length+1)/2);Bands.Rows=2;
         foreach(var field in Catalog.Rx.Where(x=>x!=Power)) MakeRow(field,RxList);
         InitV04();
     }
@@ -110,11 +112,18 @@ public partial class MainWindow
     });
     private async Task ReadExtra(CatSession link,List<string> log,bool bandReloaded=false)
     {
-        foreach(var f in new[]{Catalog.B,Catalog.Mode,Catalog.Meter}.Concat(Catalog.Filters))
+        foreach(var f in new[]{Catalog.B,Catalog.Mode,Catalog.Meter}.Concat(Catalog.Filters).Concat(Catalog.FilterExtra015).Concat(Catalog.FaderExtra))
         {
             if(closePending||busy||skipped.Contains(f)||(bandReloaded&&(f==Catalog.Mode||Catalog.Filters.Contains(f))))continue;
-            if(Catalog.Filters.Contains(f)&&readings.TryGetValue(Catalog.Mode,out int mode)&&!FilterAvailable(f,mode))
+            if((Catalog.Filters.Contains(f)||Catalog.FilterExtra015.Contains(f))&&readings.TryGetValue(Catalog.Mode,out int mode)&&!FilterAvailable(f,mode))
             {if(readings.ContainsKey(f))ClearReading(f);continue;}
+            if(Catalog.FaderExtra.Contains(f)||Catalog.FilterExtra015.Contains(f))
+            {
+                int? level=await Task.Run(()=>link.TryReadFader013(f,log.Add));
+                if(level is int known)Put(f,known);
+                else{skipped.Add(f);if(readings.ContainsKey(f))ClearReading(f);RefreshFaders089();}
+                continue;
+            }
             try{Put(f,await Task.Run(()=>link.Read(f,log.Add)));}
             catch(Exception ex){skipped.Add(f);ClearReading(f);log.Add(ex.Message+" Réessai via Lire maintenant.");}
         }
@@ -142,7 +151,8 @@ public partial class MainWindow
         else if(f==Catalog.Mode)
         {
             SyncMode();
-            foreach(var filter in Catalog.Filters) {skipped.Remove(filter);PaintQuick(filter);}
+            foreach(var filter in Catalog.Filters.Concat(Catalog.FilterExtra015)) {skipped.Remove(filter);PaintQuick(filter);}
+            foreach(var extra in Catalog.FaderExtra)skipped.Remove(extra);
         }
         else if(f==Catalog.Meter)PaintSUnits();
         else if(f==Power&&!powerEdited)
@@ -184,7 +194,7 @@ public partial class MainWindow
         Digits.IsEnabled=available;
         ModeButtons.IsEnabled=available&&(!txVisible||session is {IsDemo:true});
         PreviewGauges.Visibility=session is {IsDemo:true}?Visibility.Visible:Visibility.Collapsed;
-        foreach(var filter in Catalog.Filters)PaintQuick(filter);
+        foreach(var filter in Catalog.Filters.Concat(Catalog.FilterExtra015))PaintQuick(filter);
         ReadRx.IsEnabled=ReadMenus.IsEnabled=ExportProfile.IsEnabled=ImportProfile.IsEnabled=available;
         ApplyProfile.IsEnabled=available&&candidate is not null;
         PowerSlider.IsEnabled=available&&readings.ContainsKey(Power)&&readings.ContainsKey(Catalog.Mode)&&(!txVisible||session is {IsDemo:true});
@@ -196,23 +206,23 @@ public partial class MainWindow
             if(sliders.TryGetValue(pair.Key,out var slider))slider.IsEnabled=loaded;
         }
     }
-    private bool Confirm(string message)=>!closePending&&MessageBox.Show(this,message,"FT-891 Control",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes&&!closePending;
+    private bool Confirm(string message)=>!closePending&&MessageBox.Show(this,message,"VFO Studio",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes&&!closePending;
     private static Dictionary<string,int> Capture(CatSession link,Action<string> log)=>Catalog.Profile.ToDictionary(f=>f.Prefix,f=>link.Read(f,log));
     private static string Diff(Dictionary<string,int> old,SavedProfile data)=>string.Join(Environment.NewLine,Catalog.Profile.Where(f=>old[f.Prefix]!=data.Values[f.Prefix]).Select(f=>$"{f.Label} : {Format(f,old[f.Prefix])} → {Format(f,data.Values[f.Prefix])}"));
     private async void Export_Click(object s,RoutedEventArgs e)=>await Work(async (link,log)=>{
-        var data=new SavedProfile(1,"FT-891",link.IsDemo,await Task.Run(()=>Capture(link,log)));
+        var data=new SavedProfile(1,Catalog.Spec.Id,link.IsDemo,await Task.Run(()=>Capture(link,log)));
         if(closePending)return;
-        var dialog=new SaveFileDialog{Filter="Profil FT-891 (*.json)|*.json",DefaultExt=".json",FileName=link.IsDemo?"FT891-demo.json":"FT891-profil.json"};
+        var dialog=new SaveFileDialog{Filter=$"Profil {Catalog.Spec.Id} (*.json)|*.json",DefaultExt=".json",FileName=link.IsDemo?$"{Catalog.Spec.Id}-demo.json":$"{Catalog.Spec.Id}-profil.json"};
         if(dialog.ShowDialog(this)!=true)return;
         await File.WriteAllTextAsync(dialog.FileName,JsonSerializer.Serialize(data,new JsonSerializerOptions{WriteIndented=true}));
         Feedback.Text="Profil exporté.";
     });
     private async void Import_Click(object s,RoutedEventArgs e)=>await Work(async (link,log)=>{
-        var dialog=new OpenFileDialog{Filter="Profil FT-891 (*.json)|*.json"};if(dialog.ShowDialog(this)!=true)return;
+        var dialog=new OpenFileDialog{Filter=$"Profil {Catalog.Spec.Id} (*.json)|*.json"};if(dialog.ShowDialog(this)!=true)return;
         candidate=null;Preview.Clear();
         if(new FileInfo(dialog.FileName).Length>32768)throw new InvalidDataException("Profil trop volumineux.");
         var data=JsonSerializer.Deserialize<SavedProfile>(await File.ReadAllTextAsync(dialog.FileName));
-        if(data is null||data.Version!=1||data.Model!="FT-891"||data.Demo!=link.IsDemo||data.Values is null||data.Values.Count!=Catalog.Profile.Count()||Catalog.Profile.Any(f=>!data.Values.TryGetValue(f.Prefix,out int v)||!f.Valid(v)))
+        if(data is null||data.Version!=1||data.Model!=Catalog.Spec.Id||data.Demo!=link.IsDemo||data.Values is null||data.Values.Count!=Catalog.Profile.Count()||Catalog.Profile.Any(f=>!data.Values.TryGetValue(f.Prefix,out int v)||!f.Valid(v)))
             throw new InvalidDataException("Profil invalide ou incompatible. Les profils de démo ne s’appliquent pas au poste.");
         string diff=Diff(await Task.Run(()=>Capture(link,log)),data);
         Preview.Text=diff.Length==0?"Aucune différence.":diff;candidate=data;Feedback.Text="Comparaison prête. Rien n’a été écrit.";

@@ -1,0 +1,18 @@
+VFO-Studio v0.8.13 - CORRECTIF CAT, SOURCE COMPLETE - VERSION DE TEST
+
+Base : sources v0.8.12, conservation des autres modules.
+Manuel utilise : FT-891 CAT Operation Reference Book, 1909-C.
+
+Corrections de trames : MG (sans 0), PL (sans 0), VG (sans 0), ML1 (selecteur niveau), NL0 avec 3 chiffres.
+Conservation des commandes PC, RG0, AG0, RL0, KS, KP, SQ0.
+DELAY : VD en phonie, SD en CW/CW-R, pas de 10 ms.
+SHIFT : IS01+/-xxxx, pas de 20 Hz.
+WIDTH : SH01xx, code de bande passante et validation selon mode/NARROW. L'affichage indique le code, pas la bande passante en Hz.
+CONTOUR : CO01xxxx, frequence 10 a 3200 Hz.
+Tous les faders lisent leur valeur CAT et sont actives apres lecture reussie et hors TX.
+Les erreurs CAT sont journalisees via Work et ne doivent pas provoquer de sortie de l'application.
+
+IMPORTANT : aucune compilation Windows ni test sur FT-891 reel n'a pu etre realise.
+Les controles dependants du mode (notamment WIDTH et CONTOUR) exigent des essais reels.
+La commande SH active WIDTH ; la commande CO01 ne change pas l'etat ON/OFF de CONTOUR.
+Ne pas publier sur la branche main avant compilation et verification CAT.

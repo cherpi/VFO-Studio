@@ -1,0 +1,31 @@
+VFO Studio v0.8.16 - projet complet (sources) - VERSION DE TEST
+
+VERSION AFFICHEE
+- Le "V0.8.10" du bandeau en haut etait un texte ecrit en dur, non modifie jusqu'ici.
+  Titre de fenetre ET bandeau sont maintenant lus automatiquement depuis <Version> de FT891Control.csproj.
+
+PANNEAU "FILTRES" (pleine largeur) - 4 familles
+- Reduction de bruit : NB, DNR, Notch auto, Notch manuel
+- Filtres DSP : NARROW, DSP WIDTH, CONTOUR, CW APF
+- Entree RF : Attenuateur, Preampli / IPO
+- Coupe-bas / coupe-haut : tableau modes (AM, CW, DATA, RTTY, SSB) x (LCUT, HCUT). Affiche OFF ou le code 01..; 00 = OFF.
+- Titres de familles et boutons traduits FR/EN (rafraichis au changement de langue). Titre "Filtres" -> "Filters".
+
+CORRECTION : DSP WIDTH (ON/OFF) dans la v0.8.15 etait modelise comme "SH00+valeur" : bascule incorrecte.
+Il agit maintenant sur P2 de la trame SH0 P2 cc; en conservant le code de largeur cc.
+A VERIFIER sur le poste (interpretation basee sur la description fournie, manuel non relisible dans cet environnement).
+
+CURSEURS GROUPES PAR CATEGORIE (une couleur par categorie)
+- AUDIO (ambre) : MIC, PROC, VOX, DELAY, MONI, PITCH, AF GAIN
+- HF (bleu) : RF PWR, RF GAIN, SQL, SPEED
+- NIVEAUX DES FILTRES (vert) : SHIFT, WIDTH, CONTOUR, NB LEVEL, DNR LEVEL
+  (classement SQL / SPEED / PITCH = choix de ma part, modifiable dans Faders089.cs, tableau "definitions")
+- Voyant du curseur : couleur de la categorie = lu ; rouge = refuse par le poste ; gris = en attente.
+
+NON VALIDE ICI : aucune compilation .NET/WPF, aucun essai sur FT-891 (pas de compilateur dans l'environnement de redaction).
+Ne pas remplacer main avant compilation et verification.
+
+CORRECTIF (erreur CS0117 'FaderGroup014 ne contient pas de definition pour Rx') :
+valeur par defaut du record Fader089 qui pointait encore sur l'ancien groupe Rx -> FaderGroup014.Audio.
+Controle croise effectue : tous les membres FaderGroup014.* utilises (Audio, Rf, Filters) existent dans l'enum.
+D'autres erreurs de compilation restent possibles : aucun compilateur C# n'est disponible dans l'environnement de redaction.

@@ -10,7 +10,7 @@ public partial class MainWindow
 {
     private static readonly (string Name,int Low,int High)[] Bands051=[("160 m",1810000,2000000),("80 m",3500000,3800000),("60 m",5351500,5366500),
         ("40 m",7000000,7200000),("30 m",10100000,10150000),("20 m",14000000,14350000),
-        ("17 m",18068000,18168000),("15 m",21000000,21450000),("12 m",24890000,24990000),("10 m",28000000,29700000),("6 m",50000000,52000000)];
+        ("17 m",18068000,18168000),("15 m",21000000,21450000),("12 m",24890000,24990000),("10 m",28000000,29700000),("6 m",50000000,52000000),("2 m",144000000,146000000),("70 cm",430000000,440000000)];
     private readonly DispatcherTimer delay051=new(){Interval=TimeSpan.FromMilliseconds(100)};
     private (CatSession Link,int Mode,string? Band,int Watts,long Time)? pending051;
     private (int Mode,string? Band)? lastPower051;

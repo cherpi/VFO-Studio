@@ -61,6 +61,7 @@ public partial class MainWindow
     });
     private void CancelMenu_Click(object sender,RoutedEventArgs e){stopMenu=true;CancelMenu.IsEnabled=false;}
     private Task LoadAllMenus()=>Work(async(link,log)=>{
+        if(!Catalog.Spec.HasMenus){Feedback.Text="Menus EX : disponibles pour le FT-891 uniquement dans cette version.";return;}
         stopMenu=false;
         CancelMenu.IsEnabled=true;
         try

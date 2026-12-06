@@ -97,7 +97,7 @@ public partial class MainWindow
         Lamp080(LcdFlag4,On080(nb),green080);Lamp080(LcdFlag5,On080(nar),green080);
         Lamp080(LcdAux0,On080(N080("AC",3)),green080);Lamp080(LcdAux1,On080(N080("RI0",1)),orange080);
         Lamp080(LcdAux2,On080(N080("PR1",1)),orange080);Lamp080(LcdAux3,On080(N080("RI3",1)),orange080);Lamp080(LcdAux4,On080(N080("RI4",1)),orange080);
-        LcdRf1.Text=att switch{0=>"OFF",1=>"ON",_=>"—"};LcdRf2.Text=nar switch{0=>"WIDE",1=>"NAR",_=>"—"};LcdRf3.Text=ipo switch{0=>"IPO",1=>"AMP",_=>"—"};
+        LcdRf1.Text=att switch{0=>"OFF",1=>"ON",_=>"—"};LcdRf2.Text=nar switch{0=>"WIDE",1=>"NAR",_=>"—"};LcdRf3.Text=ipo switch{0=>"IPO",1=>"AMP",2=>"AMP 2",_=>"—"};
         LcdRf5.Text=agc switch{0=>"OFF",1=>"FAST",2=>"MID",3=>"SLOW",4=>"A-FAST",5=>"A-MID",6=>"A-SLOW",_=>"—"};
         int? width=Width080(mode,nar);var shift=Payload080("IS0");
         int? hz=shift is {Length:6}&&shift[0]=='1'&&int.TryParse(shift.AsSpan(1),NumberStyles.AllowLeadingSign,CultureInfo.InvariantCulture,out int sh)&&Math.Abs(sh)<=1200?sh:null;

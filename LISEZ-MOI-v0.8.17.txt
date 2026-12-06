@@ -1,0 +1,21 @@
+VFO Studio v0.8.17 - projet complet (sources) - VERSION DE TEST
+
+CADRE DU JOURNAL CAT
+- Le panneau du bas (1000 + 83 = 1083 px) depassait du canevas (1080 px) : sa bordure basse etait coupee.
+  Canevas porte a 1096 px, panneau a 90 px.
+
+TRADUCTION FR / EN
+- "CONSOLE DE REGLAGES / CONTROL FADERS" : texte bilingue ecrit en dur -> "CONSOLE DE REGLAGES" (FR) / "CONTROL FADERS" (EN).
+- Bouton "Recharger tous les parametres" -> "Reload all settings".
+- Jauges (dessinees a la main, donc ignorees par le traducteur) : titre "PUISSANCE RF (W)" -> "RF POWER (W)",
+  "SWR / ROS" -> "SWR", "VEILLE" -> "STANDBY", legendes ("Non lu", "Sans RF detectee", ...), info-bulles,
+  et virgule decimale des graduations (1,5 -> 1.5).
+- Ligne d'etat (Feedback) : 49 messages composes dynamiquement, jusque-la tous en francais. Ils sont maintenant traduits
+  a l'affichage (retour au francais au changement de langue). Messages d'erreur CAT courants inclus.
+
+LIMITES CONNUES
+- Les messages d'exception non listes (rares) restent en francais.
+- Les libelles du journal CAT (trames, horodatage) sont techniques et non traduits.
+
+NON VALIDE ICI : aucune compilation .NET/WPF, aucun essai a l'ecran (pas de compilateur dans l'environnement de redaction).
+Logique de traduction simulee hors C# sur 48 messages types. Ne pas remplacer main avant compilation et verification.

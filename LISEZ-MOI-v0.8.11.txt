@@ -1,0 +1,8 @@
+VFO Studio - revision cosmetique 0.8.11 (prototype de test)
+
+Le projet complet issu de la livraison precedente est conserve.
+Ameliorations visuelles : panneau individuel sombre, poignee a trois traits, rail contraste, valeurs turquoise.
+Les quatre commandes CAT deja fonctionnelles sont preservees.
+ATTENTION : les 12 autres curseurs ne sont PAS encore relies au CAT. DELAY VD/SD non implemente.
+Ce fichier est une revision visuelle de test, pas une livraison complete des fonctions demandees.
+Compilation Visual Studio 2026 et test radio requis.

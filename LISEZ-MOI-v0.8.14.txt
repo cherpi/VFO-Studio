@@ -1,0 +1,21 @@
+VFO Studio v0.8.14 - projet complet (sources), version de test
+
+CORRECTION DU BUG "Le poste a refuse la commande Microphone gain"
+- Le poste repond "?;" a la lecture MG dans certains etats (hypothese : mode CW, ou le gain micro n'existe pas).
+- Ce refus n'est plus une exception : il est journalise, le curseur MIC reste grise (voyant orange,
+  valeur "N/D") et la lecture est retentee automatiquement apres un changement de mode
+  ou avec "Lire maintenant". Plus d'arret du debogueur Visual Studio sur ce cas.
+- Les autres curseurs ne sont pas affectes.
+
+NOUVEAU LOOK DES 16 CURSEURS
+- Rail noir avec barre de niveau lumineuse, echelle graduee des deux cotes,
+  poignee metal avec stries et repere colore, voyant d'etat, afficheur numerique sous chaque curseur.
+- Couleurs par groupe : emission = rouge, reception = vert, filtres/DSP = bleu, CW = orange.
+
+WIDTH
+- Affiche maintenant la largeur en Hz (table du manuel CAT, page 17) selon le mode et NARROW.
+  Plage de la commande SH adaptee au mode ; AM/FM : curseur inactif.
+
+NON VALIDE ICI : pas de compilation .NET/WPF ni d'essai sur FT-891 dans l'environnement de redaction.
+A tester : compilation, rendu, lecture/ecriture de chaque curseur, DELAY (VD en phonie, SD en CW),
+WIDTH en SSB/CW, SHIFT, CONTOUR. Le journal CAT donne la cause si un curseur reste grise.

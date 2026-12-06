@@ -19,6 +19,11 @@ public partial class MainWindow
     private readonly Dial swr=new("SWR / ROS",[(0,"1"),(.20,"1,5"),(.39,"2"),(.64,"3"),(.87,"5"),(1,"5+")],.39,.64);
     private readonly Dial alc=new("ALC · niveau relatif",[],.65,.80);
     private bool txVisible, txStatusFailed;
+    private void RefreshDialLanguage017()
+    {
+        Dial.English=english071;
+        foreach(var dial in new[]{rx,rf,swr,alc})dial.RefreshLanguage();
+    }
     private void InitAnalogPanel()
     {
         foreach(var (code,name) in Catalog.Modes)
@@ -27,6 +32,7 @@ public partial class MainWindow
             button.Click+=async (_,_)=>await SelectMode051(code);
             modeKeys.Add(code,button);ModeButtons.Children.Add(button);
         }
+        ModeButtons.Columns=Math.Max(6,(Catalog.Modes.Length+1)/2);ModeButtons.Rows=2;   // 12 modes : 6×2 ; 13-14 modes : 7×2
         foreach(var dial in new[]{rx,rf,swr,alc}) AllDials.Children.Add(dial);
         ClearTx();
         InitPower051();
@@ -120,6 +126,27 @@ public partial class MainWindow
 }
 internal sealed class Dial:FrameworkElement
 {
+    // Langue d'affichage (positionnée par MainWindow) : titre, "VEILLE", légendes et info-bulles suivent la langue choisie.
+    internal static bool English;
+    private static readonly (string Fr,string En)[] Phrases=
+    {
+        ("échelle indicative","indicative scale"),
+        ("estimation non étalonnée","uncalibrated estimate"),
+        ("table communautaire","community table"),
+        ("relatif, sans unité","relative, unitless"),
+        ("Sans RF détectée","No RF detected"),
+        ("État TX non lu","TX state not read"),
+        ("En attente de mesure","Waiting for measurement"),
+        ("Non lu","Not read")
+    };
+    internal static string Tr(string text)
+    {
+        if(!English)return text;
+        foreach(var (fr,en) in Phrases)text=text.Replace(fr,en,StringComparison.Ordinal);
+        return text;
+    }
+    private string? rawHint;
+    public void RefreshLanguage(){ToolTip=rawHint is null?null:Tr(rawHint);InvalidateVisual();}
     private readonly string title;
     private readonly (double Pos,string Label)[] marks;
     private readonly double warn,red;
@@ -129,7 +156,9 @@ internal sealed class Dial:FrameworkElement
     {this.title=title;this.marks=marks;this.warn=warn;this.red=red;Height=112;Margin=new Thickness(0,2,0,4);}
     public void Set(double? pos,string value,string? hint=null)
     {
-        if(!Equals(ToolTip,hint))ToolTip=hint;
+        rawHint=hint;
+        string? shownHint=hint is null?null:Tr(hint);
+        if(!Equals(ToolTip,shownHint))ToolTip=shownHint;
         if(needle==pos&&caption==value)return;needle=pos;caption=value;InvalidateVisual();
     }
     protected override void OnRender(DrawingContext dc)
@@ -146,7 +175,7 @@ internal sealed class Dial:FrameworkElement
         bool receive=title.StartsWith("S-mètre",StringComparison.Ordinal);
         bool power=title.StartsWith("Puissance",StringComparison.Ordinal);
         bool isAlc=title.StartsWith("ALC",StringComparison.Ordinal);
-        string name=receive?"SIGNAL RX":power?"PUISSANCE RF (W)":isAlc?"ALC":"SWR / ROS";
+        string name=receive?"SIGNAL RX":power?(English?"RF POWER (W)":"PUISSANCE RF (W)"):isAlc?"ALC":(English?"SWR":"SWR / ROS");
         var silver=new SolidColorBrush(Color.FromRgb(197,208,218));
         var cyan=new SolidColorBrush(Color.FromRgb(115,228,250));
         var green=new SolidColorBrush(Color.FromRgb(64,241,97));
@@ -170,7 +199,7 @@ internal sealed class Dial:FrameworkElement
         foreach(var (x,mark) in marks)
         {
             var p=At063(x);dc.DrawLine(new Pen(silver,1),new Point(p.X,p.Y-8),new Point(p.X,p.Y+10));
-            Write(mark,p.X,p.Y-29,14,silver,FontWeights.SemiBold);
+            Write(English?mark.Replace(',','.'):mark,p.X,p.Y-29,14,silver,FontWeights.SemiBold);
         }
         dc.DrawLine(new Pen(Brushes.DarkSlateGray,.75),new Point(53,139),new Point(315,139));
         if(needle.HasValue||!receive)
@@ -178,7 +207,8 @@ internal sealed class Dial:FrameworkElement
             double t=Math.Clamp(needle??0,0,1);Point tip=At063(t);
             dc.DrawLine(new Pen(redInk,3.8){StartLineCap=PenLineCap.Round},new Point(tip.X+22-44*t,138),new Point(tip.X,tip.Y-3));
         }
-        string display=caption.StartsWith("En veille",StringComparison.Ordinal)?(power?"— W  •  VEILLE":isAlc?"VEILLE":"—  •  VEILLE"):caption;
+        string standby=English?"STANDBY":"VEILLE";
+        string display=caption.StartsWith("En veille",StringComparison.Ordinal)?(power?"— W  •  "+standby:isAlc?standby:"—  •  "+standby):Tr(caption);
         Write(display,182,receive?127:147,receive?37:16,receive?cyan:silver,FontWeights.SemiBold);
         dc.Pop();dc.Pop();
     }

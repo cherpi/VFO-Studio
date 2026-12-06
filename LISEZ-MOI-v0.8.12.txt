@@ -1,0 +1,12 @@
+VFO Studio v0.8.12 - sources completes, revision de test
+
+Nouveau look des 16 faders, valeurs sous chaque potentiometre.
+CAT: les 4 commandes existantes PC, RG0, AG0, RL0 sont preservees.
+Ajout de 8 commandes CAT de niveau: MG0, PL0, VG0, ML0, KS, KP, SQ0, NL0.
+Le curseur PITCH utilise le code CAT 00-75, affiche 300-1050 Hz.
+Chaque curseur CAT ne devient actif qu'apres une lecture valide de sa valeur; ecriture suivie d'une relecture.
+
+IMPORTANT: DELAY, SHIFT, WIDTH et CONTOUR restent inactifs dans cette version.
+Ils sont affiches avec leur plage indicative, pas une valeur reelle du poste.
+Les commandes supplementaires doivent etre verifiees sur FT-891 reel : pas de compilation Windows ni test materiel ici.
+Ne pas remplacer main sans compiler et tester. Aucun changement de commande d'emission n'a ete ajoute.

@@ -15,11 +15,8 @@ public partial class MainWindow
         nextBandRetry052=0;
     }
 
-    private static readonly IReadOnlyDictionary<string,string> BandCodes053=new Dictionary<string,string>(StringComparer.Ordinal)
-    {
-        ["160 m"]="00",["80 m"]="01",["40 m"]="03",["30 m"]="04",["20 m"]="05",
-        ["17 m"]="06",["15 m"]="07",["12 m"]="08",["10 m"]="09",["6 m"]="10"
-    };
+    // Code BS de la bande selon le modèle (null = pas de code BS : accord direct de VFO A, ex. 60 m sur FT-891 / FTDX3000).
+    private static string? BandCode053(string name)=>Catalog.Spec.Bands.FirstOrDefault(b=>b.Name==name).Code;
 
     private Task SelectRadioBand053(string name,int demoHz)=>Work(async(link,log)=>{
         CancelPendingDial065();
@@ -27,10 +24,10 @@ public partial class MainWindow
         ResetBand052();
         try
         {
-            if(link.IsDemo||name=="60 m")Put(Catalog.A,await Task.Run(()=>link.Write(Catalog.A,demoHz,log)));
+            if(link.IsDemo||BandCode053(name) is not string bandCode)Put(Catalog.A,await Task.Run(()=>link.Write(Catalog.A,demoHz,log)));
             else
             {
-                await Task.Run(()=>link.SelectBand053(BandCodes053[name],log));
+                await Task.Run(()=>link.SelectBand053(bandCode!,log));
                 // BS has no acknowledgement; wait briefly before requesting the new context.
                 await Task.Delay(150);
                 if(closePending)return;
